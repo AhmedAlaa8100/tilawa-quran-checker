@@ -58,7 +58,8 @@ def _preload():
     def work():
         for key in filter(None, os.environ.get("PRELOAD", "").split(",")):
             try:
-                engines.get_engine(key.strip())
+                with engines.run_lock:  # never evict a model that a request is using
+                    engines.get_engine(key.strip())
                 log.info("preloaded %s", key)
             except Exception:  # noqa: BLE001 - a model that fails here is reported again on use
                 log.exception("preloading %s failed", key)
@@ -130,9 +131,14 @@ def flag(name, default=False):
 
 
 def pick_model():
+    """The requested model's key (validated); the model itself is loaded inside run()."""
     key = request.form.get("model") or engines.enabled()[0]
     if key not in engines.enabled():
         raise ApiError(f"Unknown model: {key}")
+    return key
+
+
+def load(key):
     try:
         return engines.get_engine(key)
     except Exception as e:  # e.g. a private checkpoint without access
@@ -140,11 +146,14 @@ def pick_model():
         raise ApiError(f"Could not load the model {key}: {e}", 503)
 
 
-def run(engine, wave, prompt, n_alt):
-    t0 = time.perf_counter()
+def run(key, wave, prompt, n_alt):
+    """Load (if needed) and run one model. Both happen under run_lock, so a request for another model can never
+    unload this one while it is transcribing."""
     with engines.run_lock:
+        engine = load(key)
+        t0 = time.perf_counter()
         out = engine.transcribe(wave, prompt=prompt, n_alternatives=n_alt)
-    return out, time.perf_counter() - t0
+    return engine, out, time.perf_counter() - t0
 
 
 # ---------------------------------------------------------------- API
@@ -197,8 +206,7 @@ def example_audio(name):
 @app.post("/api/transcribe")
 def transcribe():
     wave, seconds = read_audio()
-    engine = pick_model()
-    out, took = run(engine, wave, None, 1)
+    engine, out, took = run(pick_model(), wave, None, 1)
     return jsonify(model=engine.key, heard=out["text"], seconds=round(seconds, 2), latency=round(took, 2),
                    rtf=round(took / seconds, 3))
 
@@ -243,12 +251,12 @@ def check():
         expected = quran.verse(int(request.form["surah"]), int(request.form["ayah"]))
     if not expected:
         raise ApiError("Pick a verse or type the expected text.")
-    engine = pick_model()
-    info = engine.info
+    key = pick_model()
+    info = engines.MODELS[key]
     harakat = flag("harakat", True) and info["diacritics"]
     use_prompt = flag("prompt") and info["prompt"]
     n_alt = 3 if flag("alternatives", True) else 1
-    out, took = run(engine, wave, expected if use_prompt else None, n_alt)
+    engine, out, took = run(key, wave, expected if use_prompt else None, n_alt)
     heard = out["text"]
 
     ops = compare(expected, heard, diacritics=harakat)
