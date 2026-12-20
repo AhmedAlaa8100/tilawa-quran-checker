@@ -11,6 +11,9 @@ import {Button} from '@astryxdesign/core/Button';
 import {LinkProvider} from '@astryxdesign/core/Link';
 import {Center} from '@astryxdesign/core/Center';
 import {Spinner} from '@astryxdesign/core/Spinner';
+import {HStack} from '@astryxdesign/core/Stack';
+import {Theme} from '@astryxdesign/core/theme';
+import {themes, defaultThemeSlug} from './astryx-themes';
 import {
   BookOpenIcon,
   ChartBarIcon,
@@ -19,6 +22,8 @@ import {
   BeakerIcon,
   UserGroupIcon,
   Bars3Icon,
+  MoonIcon,
+  SunIcon,
 } from '@heroicons/react/24/outline';
 import {RouterLink, usePath} from './router';
 import Home from './pages/Home';
@@ -64,6 +69,20 @@ export default function App() {
   const path = usePath();
   const current = PAGES.find(p => p.path === path);
   const isNarrow = useMediaQuery('(max-width: 820px)');
+  // Colour mode: follows the system until the visitor picks one with the toggle; the choice is remembered.
+  const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
+  const [mode, setMode] = useState<'system' | 'light' | 'dark'>(
+    () => (localStorage.getItem('tilawa-mode') as 'light' | 'dark' | null) ?? 'system',
+  );
+  const isDark = mode === 'system' ? systemDark : mode === 'dark';
+  const toggleMode = () => {
+    const next = isDark ? 'light' : 'dark';
+    // Picking the system's own mode goes back to following the system.
+    const stored = next === (systemDark ? 'dark' : 'light') ? 'system' : next;
+    setMode(stored);
+    if (stored === 'system') localStorage.removeItem('tilawa-mode');
+    else localStorage.setItem('tilawa-mode', stored);
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [path]);
   useEffect(() => {
@@ -71,6 +90,7 @@ export default function App() {
   }, [current]);
 
   return (
+    <Theme theme={themes[defaultThemeSlug]} mode={mode}>
     <LinkProvider component={RouterLink}>
       <AppShell
         variant="surface"
@@ -119,14 +139,24 @@ export default function App() {
                   ))
             }
             endContent={
-              path !== '/check' ? (
+              <HStack gap={2} vAlign="center">
                 <Button
-                  label="Try it"
-                  variant="primary"
-                  href="/check"
-                  icon={<Icon icon={MicrophoneIcon} size="sm" />}
+                  label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  tooltip={isDark ? 'Light mode' : 'Dark mode'}
+                  isIconOnly
+                  variant="ghost"
+                  icon={<Icon icon={isDark ? SunIcon : MoonIcon} size="md" />}
+                  onClick={toggleMode}
                 />
-              ) : undefined
+                {path !== '/check' && (
+                  <Button
+                    label="Try it"
+                    variant="primary"
+                    href="/check"
+                    icon={<Icon icon={MicrophoneIcon} size="sm" />}
+                  />
+                )}
+              </HStack>
             }
           />
         }>
@@ -141,5 +171,6 @@ export default function App() {
         </Suspense>
       </AppShell>
     </LinkProvider>
+    </Theme>
   );
 }
