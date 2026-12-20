@@ -146,7 +146,11 @@ class Transcriber:
         prefix = torch.tensor(start, device=feats.device)
         if prompt_ids is not None:
             prefix = torch.cat([prompt_ids, prefix])
-        seqs = GenerationMixin.generate(self.model, input_features=feats, decoder_input_ids=prefix[None],
+        # The encoder runs once; beam search and the scoring passes below reuse its output (on CPU the encoder is
+        # most of the cost, and running it again per alternative made a check several times slower).
+        with torch.no_grad():
+            enc = self.model.get_encoder()(feats)
+        seqs = GenerationMixin.generate(self.model, encoder_outputs=enc, decoder_input_ids=prefix[None],
                                         num_beams=beams, num_return_sequences=n, do_sample=False,
                                         max_new_tokens=MAX_POSITIONS - len(prefix) - 1)
         rows = []
@@ -158,7 +162,8 @@ class Transcriber:
                 seq = seq[: seq.index(tok.eos_token_id) + 1]
             gen = torch.tensor(seq, device=seqs.device, dtype=torch.long)
             full = torch.cat([prefix, gen])[None]
-            logits = self.model(input_features=feats, decoder_input_ids=full[:, :-1]).logits
+            with torch.no_grad():
+                logits = self.model(encoder_outputs=enc, decoder_input_ids=full[:, :-1]).logits
             logp = torch.log_softmax(logits.float(), dim=-1).gather(-1, full[:, 1:, None])[0, :, 0]
             rows.append((gen, logp[-len(gen):] if len(gen) else logp[:0]))
         special = set(tok.all_special_ids)
