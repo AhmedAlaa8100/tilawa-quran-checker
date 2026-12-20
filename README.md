@@ -64,7 +64,7 @@ For frontend work, run `python server.py` and, in another terminal, `cd web; npm
 
 The `Dockerfile` builds the site in a Node stage and runs everything in one Python image with gunicorn on port 7860.
 
-**Production: cloud VM with your own domain** (see [DEPLOY.md](DEPLOY.md)). `deploy/` holds a Docker Compose stack
+**Production: Azure VM with your own domain** (see [DEPLOY.md](DEPLOY.md); live at https://tilawa-quran.live). `deploy/` holds a Docker Compose stack
 with Caddy for automatic HTTPS. The GitHub Actions workflow (`.github/workflows/deploy.yml`) checks the code, builds
 the image, pushes it to GitHub Container Registry and updates the server over SSH on every push to `main`.
 

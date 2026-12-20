@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-time setup of a fresh Ubuntu 22.04/24.04 server for Tilawa. Run as root:
-#     curl -fsSL https://raw.githubusercontent.com/AhmedAlaa8100/tilawa-quran-checker/main/deploy/setup-server.sh | bash
+#     curl -fsSL https://raw.githubusercontent.com/AhmedAlaa8100/tilawa-quran-checker/main/deploy/setup-server.sh | sudo bash
 # Installs Docker, opens the firewall for SSH and HTTPS, adds swap, creates the `deploy` user that GitHub Actions
 # logs in as, and puts the stack files in /opt/tilawa. It does not write any secret: you fill in /opt/tilawa/.env.
 set -euo pipefail
