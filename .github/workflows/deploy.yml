@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/tilawa-quran-checker
+  IMAGE: ghcr.io/ahmedalaa8100/tilawa-quran-checker  # registry names must be lowercase
 
 jobs:
   check:
