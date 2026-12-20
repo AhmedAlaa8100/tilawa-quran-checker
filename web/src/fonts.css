@@ -1,0 +1,24 @@
+/* Arabic faces for matcha's two families. DM Sans and Playwrite have no Arabic glyphs, so Arabic text falls through
+   to the next family in the stack: IBM Plex Sans Arabic for body text (clean, low contrast, like DM Sans) and
+   Aref Ruqaa for headings (handwritten Ruqʿah, the Arabic counterpart of matcha's handwritten heading face).
+   Unlayered, so it overrides the theme's @layer astryx-theme tokens. */
+[data-astryx-theme='matcha'] {
+  --font-family-body: 'DM Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial,
+    sans-serif;
+  --font-family-heading: 'Playwrite US Trad', 'Aref Ruqaa', Georgia, 'Times New Roman', serif;
+}
+
+/* Arabic script needs more room between lines and no tracking. */
+:lang(ar) body {
+  line-height: 1.7;
+}
+:lang(ar) :is(h1, h2, h3, h4) {
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+/* Charts draw their own layout (mirrored in Arabic through the axes); an inherited RTL direction would flip
+   their SVG text anchors and push the labels onto the bars. */
+.recharts-wrapper {
+  direction: ltr;
+}

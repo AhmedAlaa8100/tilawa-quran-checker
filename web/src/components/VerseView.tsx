@@ -5,6 +5,7 @@ import {Tooltip} from '@astryxdesign/core/Tooltip';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import type {WordOp, WordResult} from '../api';
+import {useLang} from '../i18n';
 
 export const arabic = stylex.create({
   quran: {
@@ -87,19 +88,29 @@ const styles = stylex.create({
   swUnsure: {borderWidth: '2px', borderStyle: 'dotted', borderColor: colorVars['--color-text-purple']},
 });
 
-const VERDICT: Record<WordOp, string> = {
-  ok: 'Correct',
-  sub: 'Wrong word or letter',
-  del: 'Missing: this word was not heard',
-  ins: 'Extra: a word that is not in the verse',
-  vowel: 'Wrong vowel (haraka)',
-};
+type T = (en: string, ar: string) => string;
 
-function tip(w: WordResult) {
-  const lines = [VERDICT[w.op]];
-  if (w.op === 'sub' || w.op === 'vowel') lines.push(`Heard: ${w.heard}`);
-  if (w.confidence != null) lines.push(`Recognizer confidence: ${Math.round(w.confidence * 100)}%`);
-  if (w.unsure) lines.push('Low confidence: this may be a recognition error, not a recitation mistake.');
+function verdict(op: WordOp, t: T) {
+  return {
+    ok: t('Correct', 'صحيحة'),
+    sub: t('Wrong word or letter', 'كلمة أو حرف خطأ'),
+    del: t('Missing: this word was not heard', 'ناقصة: لم تُسمع هذه الكلمة'),
+    ins: t('Extra: a word that is not in the verse', 'زائدة: كلمة ليست في الآية'),
+    vowel: t('Wrong vowel (haraka)', 'حركة خاطئة'),
+  }[op];
+}
+
+function tip(w: WordResult, t: T) {
+  const lines = [verdict(w.op, t)];
+  if (w.op === 'sub' || w.op === 'vowel') lines.push(`${t('Heard', 'المسموع')}: ${w.heard}`);
+  if (w.confidence != null) lines.push(`${t('Recognizer confidence', 'ثقة النموذج')}: ${Math.round(w.confidence * 100)}%`);
+  if (w.unsure)
+    lines.push(
+      t(
+        'Low confidence: this may be a recognition error, not a recitation mistake.',
+        'ثقة منخفضة: قد يكون هذا خطأ في التعرّف لا خطأ في التلاوة.',
+      ),
+    );
   return lines.join('\n');
 }
 
@@ -123,16 +134,17 @@ export default function VerseView({
   isCompact?: boolean;
   hasConfidence?: boolean;
 }) {
+  const {t} = useLang();
   const showConf = hasConfidence && words.some(w => w.confidence != null);
   return (
     <p {...stylex.props(arabic.quran, styles.verse, isCompact && styles.compact)} lang="ar">
       {words.map((w, i) => (
         <span key={i} {...stylex.props(showConf && styles.cell)}>
-          <Tooltip content={<Text type="supporting">{tip(w)}</Text>} maxWidth={280}>
+          <Tooltip content={<Text type="supporting">{tip(w, t)}</Text>} maxWidth={280}>
             <span
               tabIndex={0}
-              aria-label={`${w.op === 'ins' ? w.heard : w.expected}: ${VERDICT[w.op]}${
-                w.confidence != null ? `, confidence ${Math.round(w.confidence * 100)}%` : ''
+              aria-label={`${w.op === 'ins' ? w.heard : w.expected}: ${verdict(w.op, t)}${
+                w.confidence != null ? `, ${t('confidence', 'الثقة')} ${Math.round(w.confidence * 100)}%` : ''
               }`}
               {...stylex.props(styles.word, styles[w.op], w.unsure && styles.unsure)}>
               {w.op === 'ins' ? w.heard : w.expected}
@@ -160,16 +172,17 @@ export function ConfidenceView({words}: {words: {word: string; confidence: numbe
 }
 
 export function ConfidenceLegend() {
+  const {t} = useLang();
   return (
     <HStack gap={3} wrap="wrap" vAlign="center">
       <Text type="supporting" color="secondary">
-        Word confidence:
+        {t('Word confidence:', 'ثقة الكلمة:')}
       </Text>
       {(
         [
-          ['hi', 'high ≥ 80%'],
-          ['mid', 'medium 50–80%'],
-          ['lo', 'low < 50%'],
+          ['hi', t('high ≥ 80%', 'عالية ≥ 80%')],
+          ['mid', t('medium 50–80%', 'متوسطة 50–80%')],
+          ['lo', t('low < 50%', 'منخفضة < 50%')],
         ] as const
       ).map(([k, label]) => (
         <span key={k} {...stylex.props(styles.conf, styles[k])}>
@@ -181,12 +194,13 @@ export function ConfidenceLegend() {
 }
 
 export function Legend({showVowel = true}: {showVowel?: boolean}) {
+  const {t} = useLang();
   const items = [
-    {sw: styles.swOk, label: 'correct'},
-    {sw: styles.swSub, label: 'wrong or missing'},
-    {sw: styles.swIns, label: 'extra word'},
-    ...(showVowel ? [{sw: styles.swVowel, label: 'wrong vowel'}] : []),
-    {sw: styles.swUnsure, label: 'recognizer unsure'},
+    {sw: styles.swOk, label: t('correct', 'صحيحة')},
+    {sw: styles.swSub, label: t('wrong or missing', 'خطأ أو ناقصة')},
+    {sw: styles.swIns, label: t('extra word', 'كلمة زائدة')},
+    ...(showVowel ? [{sw: styles.swVowel, label: t('wrong vowel', 'حركة خاطئة')}] : []),
+    {sw: styles.swUnsure, label: t('recognizer unsure', 'النموذج غير متأكد')},
   ];
   return (
     <HStack gap={4} wrap="wrap">

@@ -25,6 +25,12 @@ import Recorder, {type Audio} from '../components/Recorder';
 import {PlainVerse} from '../components/VerseView';
 import ResultPanel from '../components/ResultPanel';
 import TranscriptPanel from '../components/TranscriptPanel';
+import {useLang} from '../i18n';
+
+const RECITERS_AR: Record<string, string> = {
+  'Mishary Alafasy': 'مشاري العفاسي',
+  'Mahmoud Khalil Al-Husary': 'محمود خليل الحصري',
+};
 
 const styles = stylex.create({
   sticky: {position: {default: 'sticky', '@media (max-width: 900px)': 'static'}, top: 88},
@@ -32,6 +38,9 @@ const styles = stylex.create({
 });
 
 export default function Check() {
+  const {t, isAr, lang} = useLang();
+  const reciter = (name: string) => (isAr ? (RECITERS_AR[name] ?? name) : name);
+  const reciterShort = (name: string) => reciter(name).split(' ').slice(-1)[0];
   const [models, setModels] = useState<ModelInfo[] | null>(null);
   const [surahs, setSurahs] = useState<Surah[]>([]);
   const [examples, setExamples] = useState<Example[]>([]);
@@ -84,13 +93,18 @@ export default function Check() {
   const maxAyah = surahs.find(s => s.number === surah)?.ayahs ?? 7;
   const expected = source === 'quran' ? verseText : customText.trim();
   const surahOptions = useMemo(
-    () => surahs.map(s => ({value: String(s.number), label: `${s.number}. ${s.name}`, description: `${s.ayahs} verses`})),
-    [surahs],
+    () =>
+      surahs.map(s => ({
+        value: String(s.number),
+        label: `${s.number}. ${isAr ? s.name_ar : s.name}`,
+        description: isAr ? `${s.ayahs} آية` : `${s.ayahs} verses`,
+      })),
+    [surahs, isAr],
   );
 
   async function useExample(ex: Example) {
     const blob = await fetch(ex.url).then(r => r.blob());
-    setAudio({blob, filename: ex.file, url: URL.createObjectURL(blob), source: 'example', label: `${ex.reciter} · ${ex.ref}`});
+    setAudio({blob, filename: ex.file, url: URL.createObjectURL(blob), source: 'example', label: `${reciter(ex.reciter)} · ${ex.ref}`});
     const [s, a] = ex.ref.split(':').map(Number);
     if (s && a) {
       setSource('quran');
@@ -110,7 +124,7 @@ export default function Check() {
       if (transcribeOnly) {
         setTranscript(await api.transcribe({audio: audio.blob, filename: audio.filename, model, alternatives}));
       } else {
-        setResult(await api.check({audio: audio.blob, filename: audio.filename, model, expected, harakat, prompt, alternatives, explain}));
+        setResult(await api.check({audio: audio.blob, filename: audio.filename, model, expected, harakat, prompt, alternatives, explain, lang}));
       }
       requestAnimationFrame(() => resultRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'}));
     } catch (e) {
@@ -122,28 +136,34 @@ export default function Check() {
 
   const missing = !audio
     ? transcribeOnly
-      ? 'Record or upload some Arabic speech.'
-      : 'Record or upload a recitation.'
+      ? t('Record or upload some Arabic speech.', 'سجّل أو ارفع كلامًا عربيًا.')
+      : t('Record or upload a recitation.', 'سجّل تلاوتك أو ارفع ملفًا.')
     : !transcribeOnly && !expected
-      ? 'Choose the verse you recited.'
+      ? t('Choose the verse you recited.', 'اختر الآية التي تلوتها.')
       : null;
 
   return (
     <VStack gap={8}>
       <VStack gap={2}>
-        <Heading level={1}>{transcribeOnly ? 'Transcribe Arabic speech' : 'Check a recitation'}</Heading>
+        <Heading level={1}>{transcribeOnly ? t('Transcribe Arabic speech', 'تفريغ الكلام العربي') : t('Check a recitation', 'تحقق من تلاوتك')}</Heading>
         <Text type="body" color="secondary">
           {transcribeOnly
-            ? 'Paper 3’s model is a general Arabic recognizer, so it only writes down what it hears, with a confidence for every word. Pick a Paper 2 model to check a recitation against a verse.'
-            : 'Three steps: pick a model, choose the verse, record it. The check takes a few seconds on the server.'}
+            ? t(
+                'Paper 3\u2019s model is a general Arabic recognizer, so it only writes down what it hears, with a confidence for every word. Pick a Paper 2 model to check a recitation against a verse.',
+                'نموذج الورقة 3 نموذج تعرّف عربي عام، لذا يكتب ما يسمعه فقط مع نسبة ثقة لكل كلمة. اختر نموذجًا من الورقة 2 لتدقيق التلاوة على آية.',
+              )
+            : t(
+                'Three steps: pick a model, choose the verse, record it. The check takes a few seconds on the server.',
+                'ثلاث خطوات: اختر النموذج، ثم الآية، ثم سجّل تلاوتك. يستغرق التدقيق بضع ثوانٍ على الخادم.',
+              )}
         </Text>
       </VStack>
 
       {apiError && (
         <Banner
           status="error"
-          title="The checking server is not reachable"
-          description={`${apiError}. Results and the method pages still work; try again in a minute (the server may be starting).`}
+          title={t('The checking server is not reachable', 'تعذّر الوصول إلى خادم التدقيق')}
+          description={`${apiError}. ${t('Results and the method pages still work; try again in a minute (the server may be starting).', 'صفحتا النتائج وطريقة العمل تعملان؛ أعد المحاولة بعد دقيقة (ربما يبدأ الخادم الآن).')}`}
         />
       )}
 
@@ -153,25 +173,25 @@ export default function Check() {
             <VStack gap={4}>
               <HStack gap={2} vAlign="center">
                 <Badge label="1" />
-                <Heading level={3}>Model</Heading>
+                <Heading level={3}>{t('Model', 'النموذج')}</Heading>
               </HStack>
               {!models ? (
                 <Skeleton height={132} width="100%" />
               ) : (
-                <SelectableCardGroup label="Model" isLabelHidden type="single" value={model} onChange={v => v && setModel(v)}>
+                <SelectableCardGroup label={t('Model', 'النموذج')} isLabelHidden type="single" value={model} onChange={v => v && setModel(v)}>
                   <Grid columns={{minWidth: 200}} gap={3}>
                     {models.map(m => (
                       <SelectableCard key={m.key} label={m.name} value={m.key} padding={4} xstyle={styles.modelCard}>
                         <VStack gap={2}>
                           <HStack gap={2} wrap="wrap">
-                            <Badge label={`Paper ${m.paper}`} variant={m.paper === 2 ? 'info' : 'warning'} />
+                            <Badge label={t(`Paper ${m.paper}`, `الورقة ${m.paper}`)} variant={m.paper === 2 ? 'info' : 'warning'} />
                             <Badge label={m.params} />
                           </HStack>
                           <Text type="label">{m.name}</Text>
                           <Text type="supporting" color="secondary">
                             {m.paper === 2
-                              ? `WER ${((m.wer_seen ?? 0) * 100).toFixed(1)}% · vowels: yes`
-                              : `WER ${((m.wer_masc ?? 0) * 100).toFixed(1)}% on MASC · vowels: no`}
+                              ? `WER ${((m.wer_seen ?? 0) * 100).toFixed(1)}% · ${t('vowels: yes', 'الحركات: نعم')}`
+                              : `WER ${((m.wer_masc ?? 0) * 100).toFixed(1)}% ${t('on MASC', 'على MASC')} · ${t('vowels: no', 'الحركات: لا')}`}
                           </Text>
                         </VStack>
                       </SelectableCard>
@@ -181,15 +201,19 @@ export default function Check() {
               )}
               {info && (
                 <Text type="supporting" color="secondary">
-                  {info.summary}
+                  {isAr ? (info.summary_ar ?? info.summary) : info.summary}
                 </Text>
               )}
               <Divider />
               <VStack gap={3}>
                 {!transcribeOnly && (
                 <Switch
-                  label="Check harakat (vowels)"
-                  description={info && !info.diacritics ? 'This model writes no vowels.' : 'Flags a wrong fatha, kasra or damma.'}
+                  label={t('Check harakat (vowels)', 'تدقيق الحركات')}
+                  description={
+                    info && !info.diacritics
+                      ? t('This model writes no vowels.', 'هذا النموذج لا يكتب الحركات.')
+                      : t('Flags a wrong fatha, kasra or damma.', 'ينبّه إلى الفتحة أو الكسرة أو الضمة الخاطئة.')
+                  }
                   value={harakat && !!info?.diacritics}
                   onChange={setHarakat}
                   isDisabled={!!info && !info.diacritics}
@@ -197,23 +221,29 @@ export default function Check() {
                 )}
                 {!transcribeOnly && (
                 <Switch
-                  label="Verse prompt"
-                  description="Tells the model which verse to expect: fewer recognition errors, but it can hide a real mistake."
+                  label={t('Verse prompt', 'تلقين الآية')}
+                  description={t(
+                    'Tells the model which verse to expect: fewer recognition errors, but it can hide a real mistake.',
+                    'يخبر النموذج بالآية المتوقعة: أخطاء تعرّف أقل، لكنه قد يُخفي خطأً حقيقيًا.',
+                  )}
                   value={prompt && !!info?.prompt}
                   onChange={setPrompt}
                   isDisabled={!!info && !info.prompt}
                 />
                 )}
                 <Switch
-                  label="Show alternative transcripts"
-                  description="Beam search for the 3 most likely transcripts. About twice as slow."
+                  label={t('Show alternative transcripts', 'اعرض نصوصًا بديلة')}
+                  description={t(
+                    'Beam search for the 3 most likely transcripts. About twice as slow.',
+                    'بحث شعاعي عن أرجح 3 نصوص. أبطأ بنحو الضعف.',
+                  )}
                   value={alternatives}
                   onChange={setAlternatives}
                 />
                 {!transcribeOnly && (
                 <Switch
-                  label="Explain the mistakes with AI"
-                  description={llm ? `Uses ${llm}.` : 'Not configured on this server.'}
+                  label={t('Explain the mistakes with AI', 'اشرح الأخطاء بالذكاء الاصطناعي')}
+                  description={llm ? t(`Uses ${llm}.`, `يستخدم ${llm}.`) : t('Not configured on this server.', 'غير مهيّأ على هذا الخادم.')}
                   value={explain && !!llm}
                   onChange={setExplain}
                   isDisabled={!llm}
@@ -227,17 +257,17 @@ export default function Check() {
             <VStack gap={4}>
               <HStack gap={2} vAlign="center">
                 <Badge label="2" />
-                <Heading level={3}>The verse</Heading>
+                <Heading level={3}>{t('The verse', 'الآية')}</Heading>
               </HStack>
-              <SegmentedControl label="Verse source" value={source} onChange={v => setSource(v as 'quran' | 'text')} layout="fill">
-                <SegmentedControlItem value="quran" label="Pick a verse" />
-                <SegmentedControlItem value="text" label="Type it" />
+              <SegmentedControl label={t('Verse source', 'مصدر الآية')} value={source} onChange={v => setSource(v as 'quran' | 'text')} layout="fill">
+                <SegmentedControlItem value="quran" label={t('Pick a verse', 'اختر آية')} />
+                <SegmentedControlItem value="text" label={t('Type it', 'اكتبها')} />
               </SegmentedControl>
               {source === 'quran' ? (
                 <VStack gap={3}>
                   <Grid columns={{minWidth: 140}} gap={3}>
                     <Selector
-                      label="Surah"
+                      label={t('Surah', 'السورة')}
                       options={surahOptions}
                       value={String(surah)}
                       onChange={v => {
@@ -246,11 +276,11 @@ export default function Check() {
                         setAyah(1);
                       }}
                       hasSearch
-                      searchPlaceholder="Search surahs"
+                      searchPlaceholder={t('Search surahs', 'ابحث عن سورة')}
                       isLoading={!surahs.length}
                     />
                     <NumberInput
-                      label={`Ayah (1-${maxAyah})`}
+                      label={t(`Ayah (1-${maxAyah})`, `الآية (1–${maxAyah})`)}
                       value={ayah}
                       min={1}
                       max={maxAyah}
@@ -263,8 +293,11 @@ export default function Check() {
                 </VStack>
               ) : (
                 <TextArea
-                  label="Expected text"
-                  description="Paste the verse as it should be recited, ideally with its diacritics."
+                  label={t('Expected text', 'النص المتوقع')}
+                  description={t(
+                    'Paste the verse as it should be recited, ideally with its diacritics.',
+                    'الصق الآية كما ينبغي أن تُتلى، ويُفضَّل أن تكون مشكولة.',
+                  )}
                   value={customText}
                   onChange={setCustomText}
                   rows={3}
@@ -279,20 +312,20 @@ export default function Check() {
             <VStack gap={4}>
               <HStack gap={2} vAlign="center">
                 <Badge label={transcribeOnly ? '2' : '3'} />
-                <Heading level={3}>{transcribeOnly ? 'Your audio' : 'Your recitation'}</Heading>
+                <Heading level={3}>{transcribeOnly ? t('Your audio', 'الصوت') : t('Your recitation', 'تلاوتك')}</Heading>
               </HStack>
               <Recorder audio={audio} onChange={setAudio} />
               {examples.length > 0 && (
                 <VStack gap={2}>
                   <Divider />
                   <Text type="supporting" color="secondary">
-                    No microphone? Try a sample recitation:
+                    {t('No microphone? Try a sample recitation:', 'لا يوجد ميكروفون؟ جرّب تلاوة نموذجية:')}
                   </Text>
                   <HStack gap={2} wrap="wrap">
                     {examples.map(ex => (
                       <Button
                         key={ex.file}
-                        label={`${ex.reciter.split(' ').slice(-1)[0]} · ${ex.ref}`}
+                        label={`${reciterShort(ex.reciter)} · ${ex.ref}`}
                         size="sm"
                         variant="secondary"
                         icon={<Icon icon={MusicalNoteIcon} size="sm" />}
@@ -308,7 +341,15 @@ export default function Check() {
 
           <VStack gap={2}>
             <Button
-              label={busy ? (transcribeOnly ? 'Transcribing…' : 'Checking…') : transcribeOnly ? 'Transcribe' : 'Check my recitation'}
+              label={
+                busy
+                  ? transcribeOnly
+                    ? t('Transcribing…', 'جارٍ التفريغ…')
+                    : t('Checking…', 'جارٍ التدقيق…')
+                  : transcribeOnly
+                    ? t('Transcribe', 'فرّغ الكلام')
+                    : t('Check my recitation', 'دقّق تلاوتي')
+              }
               variant="primary"
               size="lg"
               width="100%"
@@ -327,15 +368,17 @@ export default function Check() {
 
         <div ref={resultRef} {...stylex.props(styles.sticky)}>
           {error && (
-            <Banner status="error" title={transcribeOnly ? 'The transcription failed' : 'The check failed'} description={error} />
+            <Banner status="error" title={transcribeOnly ? t('The transcription failed', 'فشل التفريغ') : t('The check failed', 'فشل التدقيق')} description={error} />
           )}
           {busy && !shown ? (
             <Card padding={8}>
               <VStack gap={4} hAlign="center">
-                <Spinner size="xl" label="Checking" />
+                <Spinner size="xl" label={t('Checking', 'جارٍ التدقيق')} />
                 <Text type="body" color="secondary" justify="center">
-                  Transcribing with {info?.name}. The first check after the server starts also loads the model, which
-                  can take a minute.
+                  {t(
+                    `Transcribing with ${info?.name}. The first check after the server starts also loads the model, which can take a minute.`,
+                    `جارٍ التفريغ بنموذج ${info?.name}. أول طلب بعد تشغيل الخادم يحمّل النموذج أيضًا، وقد يستغرق دقيقة.`,
+                  )}
                 </Text>
               </VStack>
             </Card>
@@ -347,11 +390,18 @@ export default function Check() {
             <Card padding={8}>
               <EmptyState
                 icon={<Icon icon={PlayIcon} size="lg" />}
-                title={transcribeOnly ? 'Your transcript will appear here' : 'Your result will appear here'}
+                title={
+                  transcribeOnly
+                    ? t('Your transcript will appear here', 'سيظهر النص هنا')
+                    : t('Your result will appear here', 'ستظهر النتيجة هنا')
+                }
                 description={
                   transcribeOnly
-                    ? 'Every recognised word, shaded by how confident the model was.'
-                    : "Each word of the verse is marked correct, wrong, missing, extra or mis-vowelled, with the recognizer's confidence."
+                    ? t('Every recognised word, shaded by how confident the model was.', 'كل كلمة متعرَّف عليها، ملوّنة بحسب ثقة النموذج.')
+                    : t(
+                        "Each word of the verse is marked correct, wrong, missing, extra or mis-vowelled, with the recognizer's confidence.",
+                        'تُعلَّم كل كلمة من الآية: صحيحة أو خاطئة أو ناقصة أو زائدة أو بحركة خاطئة، مع ثقة النموذج.',
+                      )
                 }
               />
             </Card>

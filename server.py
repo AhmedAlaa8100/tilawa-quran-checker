@@ -173,7 +173,8 @@ def models():
 
 @app.get("/api/surahs")
 def surahs():
-    return jsonify([dict(number=i + 1, name=name, ayahs=quran.ayah_count(i + 1)) for i, name in enumerate(quran.SURAH_NAMES)])
+    return jsonify([dict(number=i + 1, name=name, name_ar=quran.SURAH_NAMES_AR[i], ayahs=quran.ayah_count(i + 1))
+                    for i, name in enumerate(quran.SURAH_NAMES)])
 
 
 @app.get("/api/verse")
@@ -283,22 +284,28 @@ def check():
     heard_words = [dict(word=w, confidence=round(c, 3)) for w, c in zip(text_words(heard), confs)] if confs else []
     ref, hyp = normalize(expected), normalize(heard)
     sims = similarity_scores([ref], [hyp])[0]
+    ar = request.form.get("lang") == "ar"
+    t = (lambda en, a: a) if ar else (lambda en, a: en)
     notes = []
     if flag("harakat", True) and not info["diacritics"]:
-        notes.append(f"{info['name']} writes letters without vowels, so harakat were not checked.")
+        notes.append(t(f"{info['name']} writes letters without vowels, so harakat were not checked.",
+                       f"النموذج {info['name']} يكتب الحروف بلا حركات، لذلك لم تُدقَّق الحركات."))
     elif harakat and not any(c in heard for c in VOWELS):
-        notes.append("The transcript has no vowel marks, so harakat could not be checked.")
+        notes.append(t("The transcript has no vowel marks, so harakat could not be checked.",
+                       "النص المسموع بلا حركات، لذلك تعذّر تدقيق الحركات."))
     if flag("prompt") and not info["prompt"]:
-        notes.append(f"{info['name']} has no verse prompt; it transcribed the audio on its own.")
+        notes.append(t(f"{info['name']} has no verse prompt; it transcribed the audio on its own.",
+                       f"النموذج {info['name']} لا يدعم تلقين الآية، فكتب الصوت وحده."))
     if use_prompt:
-        notes.append("The verse prompt makes the model expect this verse, so it can hide a real mistake.")
+        notes.append(t("The verse prompt makes the model expect this verse, so it can hide a real mistake.",
+                       "تلقين الآية يجعل النموذج يتوقعها، فقد يُخفي خطأً حقيقيًا."))
     if out["chunks"] > 1:
-        notes.append(f"The audio was transcribed in {out['chunks']} parts.")
+        notes.append(t(f"The audio was transcribed in {out['chunks']} parts.", f"كُتب الصوت على {out['chunks']} أجزاء."))
     explanation = None
     if flag("explain"):
-        explanation = explain(expected, heard, diacritics=harakat) or None
+        explanation = explain(expected, heard, diacritics=harakat, lang="ar" if ar else "en") or None
         if explanation is None:
-            notes.append("No explanation service is configured on this server.")
+            notes.append(t("No explanation service is configured on this server.", "لا توجد خدمة شرح مهيّأة على هذا الخادم."))
     return jsonify(
         model=engine.key, model_name=info["name"], expected=expected, heard=heard, harakat=harakat, prompted=use_prompt,
         words=words, heard_words=heard_words, alternatives=out["alternatives"] if n_alt > 1 else [], notes=notes, explanation=explanation,

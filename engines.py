@@ -25,18 +25,23 @@ MODELS = OrderedDict([
         params="244 M", diacritics=True, prompt=True, task="check",
         summary="Whisper small fine-tuned on Quran recitation (EveryAyah). Writes full tashkeel, so it can check "
                 "harakat. Fast on CPU.",
+        summary_ar="نموذج Whisper small مضبوط على تلاوة القرآن (EveryAyah). يكتب التشكيل كاملًا، فيستطيع تدقيق الحركات. "
+                   "سريع على المعالج.",
         wer_seen=0.112, wer_unseen=0.097)),
     ("p2-turbo", dict(
         paper=2, family="Whisper", name="Whisper large-v3-turbo · fine-tuned", hub="m-shalll/whisper-large-v3-turbo-quran",
         params="809 M", diacritics=True, prompt=True, task="check",
         summary="The most accurate model: Whisper large-v3-turbo fine-tuned on Quran recitation. About 3x slower "
                 "than small on CPU.",
+        summary_ar="الأدق: نموذج Whisper large-v3-turbo مضبوط على تلاوة القرآن. أبطأ من small بنحو ثلاث مرات على المعالج.",
         wer_seen=0.053, wer_unseen=0.039)),
     ("p3-arabestrq", dict(
         paper=3, family="Ara-BEST-RQ", name="Ara-BEST-RQ 300M + CTC", hub=os.environ.get("P3_REPO", "Mihos/arabic-asr-arabestrq"),
         params="300 M", diacritics=False, prompt=False, task="transcribe",
         summary="Paper 3: a self-supervised Arabic Conformer (Ara-BEST-RQ, 5.6k h of Arabic speech) with a CTC head, "
                 "fine-tuned on MASC, a general (non-Quranic) Arabic corpus. Writes letters without vowels.",
+        summary_ar="الورقة 3: نموذج Conformer عربي ذاتي التعلّم (Ara-BEST-RQ، 5600 ساعة من الكلام العربي) برأس CTC، "
+                   "مضبوط على MASC، وهي مدونة عربية عامة (غير قرآنية). يكتب الحروف بلا حركات.",
         wer_masc=0.3405)),
 ])
 

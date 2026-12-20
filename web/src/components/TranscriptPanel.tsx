@@ -9,6 +9,7 @@ import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
 import {ConfidenceLegend, ConfidenceView, arabic} from './VerseView';
 import type {TranscribeResult} from '../api';
+import {useLang} from '../i18n';
 
 const styles = stylex.create({
   stale: {opacity: 0.5, transitionProperty: 'opacity', transitionDuration: '200ms'},
@@ -32,16 +33,17 @@ function Stat({label, value}: {label: string; value: string}) {
 }
 
 export default function TranscriptPanel({result: r, isStale}: {result: TranscribeResult; isStale?: boolean}) {
+  const {t} = useLang();
   const low = r.heard_words.filter(w => w.confidence < 0.5).length;
   return (
     <VStack gap={5} xstyle={isStale && styles.stale}>
       <Card padding={6}>
         <VStack gap={4}>
           <VStack gap={2}>
-            <Heading level={2}>Transcript</Heading>
+            <Heading level={2}>{t('Transcript', 'النص المسموع')}</Heading>
             <HStack gap={2} wrap="wrap">
               <Badge label={r.model_name} variant={r.paper === 2 ? 'info' : 'warning'} />
-              <Badge label="transcription only" />
+              <Badge label={t('transcription only', 'كتابة فقط')} />
             </HStack>
           </VStack>
           {r.heard_words.length ? (
@@ -51,15 +53,19 @@ export default function TranscriptPanel({result: r, isStale}: {result: Transcrib
             </VStack>
           ) : (
             <p lang="ar" {...stylex.props(arabic.naskh, styles.plain)}>
-              {r.heard || '(no speech recognised)'}
+              {r.heard || t('(no speech recognised)', '(لم يُتعرَّف على كلام)')}
             </p>
           )}
           <Text type="supporting" color="secondary">
-            A general Arabic recognizer: it writes what it hears, without vowels, and does not compare it with any
-            text. A low score marks a word the model was unsure of.
+            {t(
+              'A general Arabic recognizer: it writes what it hears, without vowels, and does not compare it with any text. A low score marks a word the model was unsure of.',
+              'نموذج تعرّف عربي عام: يكتب ما يسمعه بلا حركات، ولا يقارنه بأي نص. النسبة المنخفضة تعني كلمة لم يكن النموذج متأكدًا منها.',
+            )}
           </Text>
           {r.alternatives.length > 1 && (
-            <Collapsible trigger={<Text type="label">Other likely transcripts ({r.alternatives.length - 1})</Text>}>
+            <Collapsible trigger={<Text type="label">
+                  {t('Other likely transcripts', 'نصوص محتملة أخرى')} ({r.alternatives.length - 1})
+                </Text>}>
               <VStack gap={2}>
                 {r.alternatives.slice(1).map((a, i) => (
                   <HStack key={i} gap={3} hAlign="between" vAlign="center">
@@ -76,17 +82,17 @@ export default function TranscriptPanel({result: r, isStale}: {result: Transcrib
       </Card>
 
       <Grid columns={{minWidth: 130}} gap={3}>
-        <Stat label="Words" value={String(r.heard_words.length || (r.heard ? r.heard.split(/\s+/).length : 0))} />
-        <Stat label="Average confidence" value={r.confidence != null ? `${Math.round(r.confidence * 100)}%` : '–'} />
-        <Stat label="Low-confidence words" value={String(low)} />
+        <Stat label={t('Words', 'الكلمات')} value={String(r.heard_words.length || (r.heard ? r.heard.split(/\s+/).length : 0))} />
+        <Stat label={t('Average confidence', 'متوسط الثقة')} value={r.confidence != null ? `${Math.round(r.confidence * 100)}%` : '–'} />
+        <Stat label={t('Low-confidence words', 'كلمات منخفضة الثقة')} value={String(low)} />
       </Grid>
 
       <Card padding={5}>
-        <Collapsible trigger={<Text type="label">Timing</Text>}>
+        <Collapsible trigger={<Text type="label">{t('Timing', 'التوقيت')}</Text>}>
           <MetadataList columns="multi">
-            <MetadataListItem label="Audio length">{r.seconds.toFixed(1)} s</MetadataListItem>
-            <MetadataListItem label="Processing time">{r.latency.toFixed(2)} s</MetadataListItem>
-            <MetadataListItem label="Real-time factor">{r.rtf.toFixed(2)}</MetadataListItem>
+            <MetadataListItem label={t('Audio length', 'طول الصوت')}>{r.seconds.toFixed(1)} {t('s', 'ث')}</MetadataListItem>
+            <MetadataListItem label={t('Processing time', 'زمن المعالجة')}>{r.latency.toFixed(2)} {t('s', 'ث')}</MetadataListItem>
+            <MetadataListItem label={t('Real-time factor', 'معامل الزمن الحقيقي')}>{r.rtf.toFixed(2)}</MetadataListItem>
           </MetadataList>
         </Collapsible>
       </Card>

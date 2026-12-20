@@ -22,6 +22,7 @@ import {
 import {useMediaQuery} from '@astryxdesign/core/hooks';
 import VerseView, {Legend} from '../components/VerseView';
 import type {WordResult} from '../api';
+import {useLang} from '../i18n';
 
 // A real-looking result for Al-Fatiha 1:2, with one wrong vowel and one wrong letter, to show what a check returns.
 const SAMPLE: WordResult[] = [
@@ -31,20 +32,72 @@ const SAMPLE: WordResult[] = [
   {op: 'sub', expected: 'الْعَالَمِينَ', heard: 'الْآلَمِينَ', confidence: 0.82, unsure: false},
 ];
 
-const STATS = [
-  {value: '5.3%', label: 'word error rate', hint: 'fine-tuned Whisper large-v3-turbo, reciters seen in training'},
-  {value: '3.9%', label: 'on unseen reciters', hint: '1,000 clips by 3 held-out reciters'},
-  {value: '100%', label: 'of planted vowel mistakes caught', hint: 'base Whisper catches 9-33%'},
-  {value: '3', label: 'models to choose from', hint: 'two from Paper 2, one from Paper 3'},
+type Pair = readonly [string, string];
+
+const STATS: {value: string; label: Pair; hint: Pair}[] = [
+  {
+    value: '5.3%',
+    label: ['word error rate', 'معدل خطأ الكلمات'],
+    hint: ['fine-tuned Whisper large-v3-turbo, reciters seen in training', 'Whisper large-v3-turbo بعد الضبط، على قرّاء شاركوا في التدريب'],
+  },
+  {value: '3.9%', label: ['on unseen reciters', 'على قرّاء جدد'], hint: ['1,000 clips by 3 held-out reciters', '1000 مقطع لثلاثة قرّاء لم يرهم النموذج']},
+  {
+    value: '100%',
+    label: ['of planted vowel mistakes caught', 'من أخطاء الحركات المزروعة اكتُشفت'],
+    hint: ['base Whisper catches 9-33%', 'Whisper الأصلي يكتشف 9–33% فقط'],
+  },
+  {value: '3', label: ['models to choose from', 'نماذج للاختيار بينها'], hint: ['two from Paper 2, one from Paper 3', 'اثنان من الورقة 2 وواحد من الورقة 3']},
 ];
 
-const FEATURES = [
-  {icon: MicrophoneIcon, title: 'Record or upload', body: 'Recite into the microphone or drop an audio file. Pick the verse from the surah and ayah list, or type it.'},
-  {icon: LanguageIcon, title: 'Word by word, vowel by vowel', body: 'Wrong, missing and extra words are marked, and with harakat checking a wrong fatha, kasra or damma is flagged too.'},
-  {icon: AdjustmentsHorizontalIcon, title: 'Confidence you can read', body: 'Every word carries the recognizer\u2019s confidence. Unsure words are outlined, so a recognition error is not mistaken for yours.'},
-  {icon: SparklesIcon, title: 'Optional AI explanation', body: 'As in Paper 2, a language model can explain the differences in plain words when the server has an API key.'},
-  {icon: CpuChipIcon, title: 'Two papers, three models', body: 'Fine-tuned Whisper small and large-v3-turbo (Paper 2), and an Ara-BEST-RQ Conformer with CTC (Paper 3).'},
-  {icon: ChartBarIcon, title: 'Measured, not guessed', body: 'WER, CER, the paper\u2019s similarity scores, per-reciter breakdowns and a planted-mistake test, all on the Results page.'},
+const FEATURES: {icon: typeof MicrophoneIcon; title: Pair; body: Pair}[] = [
+  {
+    icon: MicrophoneIcon,
+    title: ['Record or upload', 'سجّل أو ارفع ملفًا'],
+    body: [
+      'Recite into the microphone or drop an audio file. Pick the verse from the surah and ayah list, or type it.',
+      'اتلُ عبر الميكروفون أو ارفع ملفًا صوتيًا، ثم اختر الآية من قائمة السور والآيات أو اكتبها بنفسك.',
+    ],
+  },
+  {
+    icon: LanguageIcon,
+    title: ['Word by word, vowel by vowel', 'كلمةً كلمة، وحركةً حركة'],
+    body: [
+      'Wrong, missing and extra words are marked, and with harakat checking a wrong fatha, kasra or damma is flagged too.',
+      'تُعلَّم الكلمات الخاطئة والناقصة والزائدة، ومع تدقيق الحركات يُنبَّه أيضًا إلى الفتحة أو الكسرة أو الضمة الخاطئة.',
+    ],
+  },
+  {
+    icon: AdjustmentsHorizontalIcon,
+    title: ['Confidence you can read', 'ثقة واضحة لكل كلمة'],
+    body: [
+      'Every word carries the recognizer\u2019s confidence. Unsure words are outlined, so a recognition error is not mistaken for yours.',
+      'لكل كلمة نسبة ثقة النموذج، والكلمات غير المؤكدة محاطة بإطار حتى لا يُحسب خطأ التعرّف خطأً عليك.',
+    ],
+  },
+  {
+    icon: SparklesIcon,
+    title: ['Optional AI explanation', 'شرح اختياري بالذكاء الاصطناعي'],
+    body: [
+      'As in Paper 2, a language model can explain the differences in plain words when the server has an API key.',
+      'كما في الورقة 2، يستطيع نموذج لغوي أن يشرح الفروق بكلمات بسيطة إذا توفّر للخادم مفتاح API.',
+    ],
+  },
+  {
+    icon: CpuChipIcon,
+    title: ['Two papers, three models', 'ورقتان وثلاثة نماذج'],
+    body: [
+      'Fine-tuned Whisper small and large-v3-turbo (Paper 2), and an Ara-BEST-RQ Conformer with CTC (Paper 3).',
+      'نموذجا Whisper small وlarge-v3-turbo بعد الضبط الدقيق (الورقة 2)، ونموذج Conformer من نوع Ara-BEST-RQ مع CTC (الورقة 3).',
+    ],
+  },
+  {
+    icon: ChartBarIcon,
+    title: ['Measured, not guessed', 'قياس لا تخمين'],
+    body: [
+      'WER, CER, the paper\u2019s similarity scores, per-reciter breakdowns and a planted-mistake test, all on the Results page.',
+      'معدلا WER وCER، ومقاييس التشابه من الورقة، ونتائج كل قارئ، واختبار الأخطاء المزروعة، كلها في صفحة النتائج.',
+    ],
+  },
 ];
 
 const styles = stylex.create({
@@ -70,29 +123,33 @@ const styles = stylex.create({
 
 export default function Home() {
   const isNarrow = useMediaQuery('(max-width: 640px)');
+  const {t} = useLang();
+  const tl = (p: Pair) => t(p[0], p[1]);
   return (
     <VStack gap={10}>
       <VStack gap={8} hAlign="center" xstyle={styles.hero}>
         <VStack gap={4} hAlign="center">
-          <Badge label="Speech Processing · Phase 2" />
+          <Badge label={t('Speech Processing · Phase 2', 'معالجة الكلام · المرحلة الثانية')} />
           <Heading level={1} type={isNarrow ? 'display-3' : 'display-1'} justify="center" textWrap="balance" xstyle={styles.title}>
-            Recite a verse. See exactly where it differs.
+            {t('Recite a verse. See exactly where it differs.', 'اتلُ آية، واعرف أين اختلفت تلاوتك بالضبط.')}
           </Heading>
           <Text type="body" color="secondary" justify="center" textWrap="balance" xstyle={styles.title}>
-            Tilawa listens to a Quran recitation, transcribes it with a fine-tuned speech model and compares it with
-            the text, word by word and vowel by vowel.
+            {t(
+              'Tilawa listens to a Quran recitation, transcribes it with a fine-tuned speech model and compares it with the text, word by word and vowel by vowel.',
+              'يستمع «تلاوة» إلى تلاوتك للقرآن، ويكتبها بنموذج كلام مضبوط على التلاوة، ثم يقارنها بالمصحف كلمةً كلمة وحركةً حركة.',
+            )}
           </Text>
         </VStack>
         <HStack gap={3} wrap="wrap" hAlign="center">
           <Button
-            label="Check a recitation"
+            label={t('Check a recitation', 'تحقق من تلاوتك')}
             variant="primary"
             size="lg"
             href="/check"
             icon={<Icon icon={MicrophoneIcon} size="sm" />}
           />
           <Button
-            label="See the results"
+            label={t('See the results', 'شاهد النتائج')}
             variant="secondary"
             size="lg"
             href="/results"
@@ -102,10 +159,10 @@ export default function Home() {
         <Card padding={6} xstyle={styles.demo}>
           <VStack gap={4}>
             <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
-              <Text type="label">Al-Fatiha 1:2 · example result</Text>
+              <Text type="label">{t('Al-Fatiha 1:2 · example result', 'الفاتحة 1:2 · نتيجة توضيحية')}</Text>
               <HStack gap={2}>
-                <Badge label="2 mistakes" variant="error" />
-                <Badge label="harakat on" />
+                <Badge label={t('2 mistakes', 'خطآن')} variant="error" />
+                <Badge label={t('harakat on', 'تدقيق الحركات مفعّل')} />
               </HStack>
             </HStack>
             <VerseView words={SAMPLE} />
@@ -117,14 +174,14 @@ export default function Home() {
 
       <Grid columns={{minWidth: 220}} gap={4}>
         {STATS.map(s => (
-          <Card key={s.label} padding={5}>
+          <Card key={s.value + s.label[0]} padding={5}>
             <VStack gap={1}>
               <Heading level={2} xstyle={styles.stat}>
                 {s.value}
               </Heading>
-              <Text type="label">{s.label}</Text>
+              <Text type="label">{tl(s.label)}</Text>
               <Text type="supporting" color="secondary">
-                {s.hint}
+                {tl(s.hint)}
               </Text>
             </VStack>
           </Card>
@@ -133,21 +190,24 @@ export default function Home() {
 
       <VStack gap={6}>
         <VStack gap={2}>
-          <Heading level={2}>What it does</Heading>
+          <Heading level={2}>{t('What it does', 'ماذا يقدّم')}</Heading>
           <Text type="body" color="secondary">
-            Everything a reciter needs to find a mistake, and everything a reviewer needs to trust the answer.
+            {t(
+              'Everything a reciter needs to find a mistake, and everything a reviewer needs to trust the answer.',
+              'كل ما يحتاجه القارئ ليجد خطأه، وكل ما يحتاجه المراجع ليثق بالنتيجة.',
+            )}
           </Text>
         </VStack>
         <Grid columns={{minWidth: 300}} gap={4}>
           {FEATURES.map(f => (
-            <Card key={f.title} padding={5}>
+            <Card key={f.title[0]} padding={5}>
               <VStack gap={3}>
                 <span {...stylex.props(styles.featureIcon)}>
                   <Icon icon={f.icon} size="md" color="inherit" />
                 </span>
-                <Heading level={3}>{f.title}</Heading>
+                <Heading level={3}>{tl(f.title)}</Heading>
                 <Text type="body" color="secondary">
-                  {f.body}
+                  {tl(f.body)}
                 </Text>
               </VStack>
             </Card>
@@ -158,45 +218,45 @@ export default function Home() {
       <Section variant="muted" padding={8}>
         <Grid columns={{minWidth: 320}} gap={8} align="center">
           <VStack gap={3}>
-            <Heading level={2}>Built on two papers</Heading>
+            <Heading level={2}>{t('Built on two papers', 'مبني على ورقتين بحثيتين')}</Heading>
             <Text type="body" color="secondary">
-              Paper 2 (Çalık, Kilimci and Küçükmanisa, 2026) scores Arabic transcripts from seven speech models against
-              the reference text. We reproduce it, fine-tune Whisper on Quran recitation, and add WER, harakat checking,
-              held-out reciters and a mistake test. Paper 3 brings a self-supervised Arabic Conformer (Ara-BEST-RQ)
-              fine-tuned with CTC.
+              {t(
+                'Paper 2 (Çalık, Kilimci and Küçükmanisa, 2026) scores Arabic transcripts from seven speech models against the reference text. We reproduce it, fine-tune Whisper on Quran recitation, and add WER, harakat checking, held-out reciters and a mistake test. Paper 3 brings a self-supervised Arabic Conformer (Ara-BEST-RQ) fine-tuned with CTC.',
+                'تقيس الورقة 2 (Çalık وKilimci وKüçükmanisa، 2026) نصوص سبعة نماذج كلام عربية مقابل النص المرجعي. أعدنا تنفيذها، وضبطنا Whisper على التلاوة، وأضفنا معدل WER وتدقيق الحركات وقرّاء جددًا واختبارًا للأخطاء. وتضيف الورقة 3 نموذج Conformer عربيًا ذاتي التعلّم (Ara-BEST-RQ) مضبوطًا بـ CTC.',
+              )}
             </Text>
             <HStack gap={3} wrap="wrap">
-              <Button label="How it works" variant="secondary" href="/method" />
-              <Button label="Team and credits" variant="ghost" href="/about" />
+              <Button label={t('How it works', 'كيف يعمل')} variant="secondary" href="/method" />
+              <Button label={t('Team and credits', 'الفريق والمصادر')} variant="ghost" href="/about" />
             </HStack>
           </VStack>
           <Grid columns={2} gap={3}>
             <Card padding={5}>
               <VStack gap={1}>
                 <Text type="supporting" color="secondary">Whisper small</Text>
-                <Heading level={3}>29.8% → 11.2%</Heading>
-                <Text type="supporting" color="secondary">WER before and after fine-tuning</Text>
+                <Heading level={3}>{t('29.8% → 11.2%', 'من 29.8% إلى 11.2%')}</Heading>
+                <Text type="supporting" color="secondary">{t('WER before and after fine-tuning', 'معدل WER قبل الضبط وبعده')}</Text>
               </VStack>
             </Card>
             <Card padding={5}>
               <VStack gap={1}>
-                <Text type="supporting" color="secondary">Best of the paper&apos;s 7</Text>
+                <Text type="supporting" color="secondary">{t('Best of the paper\u2019s 7', 'الأفضل بين نماذج الورقة السبعة')}</Text>
                 <Heading level={3}>7.5%</Heading>
-                <Text type="supporting" color="secondary">Whisper large-v3, untuned</Text>
+                <Text type="supporting" color="secondary">{t('Whisper large-v3, untuned', 'Whisper large-v3 بلا ضبط')}</Text>
               </VStack>
             </Card>
             <Card padding={5}>
               <VStack gap={1}>
-                <Text type="supporting" color="secondary">Verse prompt</Text>
+                <Text type="supporting" color="secondary">{t('Verse prompt', 'تلقين الآية')}</Text>
                 <Heading level={3}>1.0%</Heading>
-                <Text type="supporting" color="secondary">turbo WER when told the verse</Text>
+                <Text type="supporting" color="secondary">{t('turbo WER when told the verse', 'معدل WER لنموذج turbo عند إخباره بالآية')}</Text>
               </VStack>
             </Card>
             <Card padding={5}>
               <VStack gap={1}>
-                <Text type="supporting" color="secondary">Paper 3 on MASC</Text>
+                <Text type="supporting" color="secondary">{t('Paper 3 on MASC', 'الورقة 3 على MASC')}</Text>
                 <Heading level={3}>34.1%</Heading>
-                <Text type="supporting" color="secondary">WER on general Arabic speech</Text>
+                <Text type="supporting" color="secondary">{t('WER on general Arabic speech', 'معدل WER على كلام عربي عام')}</Text>
               </VStack>
             </Card>
           </Grid>

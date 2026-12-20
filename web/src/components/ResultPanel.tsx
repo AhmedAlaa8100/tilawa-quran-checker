@@ -16,6 +16,7 @@ import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
 import {CheckCircleIcon, ExclamationTriangleIcon, SparklesIcon} from '@heroicons/react/24/outline';
 import VerseView, {ConfidenceLegend, ConfidenceView, Legend, arabic} from './VerseView';
 import {pct, type CheckResult} from '../api';
+import {countAr, useLang} from '../i18n';
 
 const styles = stylex.create({
   stale: {opacity: 0.5, transitionProperty: 'opacity', transitionDuration: '200ms'},
@@ -48,6 +49,7 @@ export default function ResultPanel({result: r, isStale}: {result: CheckResult; 
   const mistakes = m.words_wrong + (m.vowel_mistakes ?? 0);
   const perfect = mistakes === 0;
   const unsure = r.words.filter(w => w.unsure).length;
+  const {t, isAr} = useLang();
 
   return (
     <VStack gap={4} xstyle={isStale && styles.stale}>
@@ -61,13 +63,17 @@ export default function ResultPanel({result: r, isStale}: {result: CheckResult; 
                 color={perfect ? 'success' : 'warning'}
               />
               <Heading level={2}>
-                {perfect ? 'No mistakes found' : `${mistakes} mistake${mistakes === 1 ? '' : 's'} found`}
+                {perfect
+                  ? t('No mistakes found', 'لا توجد أخطاء')
+                  : isAr
+                    ? `${countAr(mistakes, 'خطأ واحد', 'خطآن', 'أخطاء', 'خطأً')}`
+                    : `${mistakes} mistake${mistakes === 1 ? '' : 's'} found`}
               </Heading>
             </HStack>
             <HStack gap={2} wrap="wrap">
               <Badge label={r.model_name} variant="info" />
-              <Badge label={r.harakat ? 'harakat checked' : 'letters only'} />
-              {r.prompted && <Badge label="verse prompt" variant="warning" />}
+              <Badge label={r.harakat ? t('harakat checked', 'الحركات مدقَّقة') : t('letters only', 'الحروف فقط')} />
+              {r.prompted && <Badge label={t('verse prompt', 'تلقين الآية')} variant="warning" />}
             </HStack>
           </HStack>
           <VerseView words={r.words} />
@@ -75,8 +81,9 @@ export default function ResultPanel({result: r, isStale}: {result: CheckResult; 
           <Legend showVowel={r.harakat} />
           {unsure > 0 && (
             <Text type="supporting" color="secondary">
-              {unsure} word{unsure === 1 ? ' was' : 's were'} heard with low confidence (dotted outline): listen again
-              before counting {unsure === 1 ? 'it' : 'them'} as a mistake.
+              {isAr
+                ? `${countAr(unsure, 'كلمة واحدة', 'كلمتان', 'كلمات', 'كلمة')} سُمعت بثقة منخفضة (إطار منقّط): استمع مجددًا قبل أن تعدّها خطأً.`
+                : `${unsure} word${unsure === 1 ? ' was' : 's were'} heard with low confidence (dotted outline): listen again before counting ${unsure === 1 ? 'it' : 'them'} as a mistake.`}
             </Text>
           )}
         </VStack>
@@ -88,19 +95,26 @@ export default function ResultPanel({result: r, isStale}: {result: CheckResult; 
 
       <Grid columns={{minWidth: 130}} gap={3}>
         <Stat
-          label="Words wrong"
+          label={t('Words wrong', 'كلمات خاطئة')}
           value={`${m.words_wrong} / ${m.total_words}`}
           tone={m.words_wrong ? 'bad' : 'good'}
-          hint="Wrong, missing or extra words against the expected verse."
+          hint={t('Wrong, missing or extra words against the expected verse.', 'الكلمات الخاطئة أو الناقصة أو الزائدة مقارنةً بالآية.')}
         />
         <Stat
-          label="Vowel mistakes"
+          label={t('Vowel mistakes', 'أخطاء الحركات')}
           value={m.vowel_mistakes == null ? '–' : String(m.vowel_mistakes)}
           tone={m.vowel_mistakes ? 'bad' : m.vowel_mistakes === 0 ? 'good' : undefined}
-          hint="Words whose letters are right but a haraka differs. Only with harakat checking."
+          hint={t('Words whose letters are right but a haraka differs. Only with harakat checking.', 'كلمات حروفها صحيحة لكن حركةً فيها مختلفة. مع تدقيق الحركات فقط.')}
         />
-        <Stat label="Transcript WER" value={pct(m.wer)} hint="Word error rate of the raw transcript (diacritics removed). It also counts words split or joined in connected recitation, which the word check above accepts." />
-        <Stat label="CER" value={pct(m.cer)} hint="Character error rate (diacritics removed)." />
+        <Stat
+          label={t('Transcript WER', 'معدل WER للنص')}
+          value={pct(m.wer)}
+          hint={t(
+            'Word error rate of the raw transcript (diacritics removed). It also counts words split or joined in connected recitation, which the word check above accepts.',
+            'معدل خطأ الكلمات للنص المسموع كما هو (بلا حركات). ويحتسب أيضًا الكلمات المفصولة أو الموصولة في الوصل، والتي يقبلها التدقيق أعلاه.',
+          )}
+        />
+        <Stat label={t('CER', 'معدل CER')} value={pct(m.cer)} hint={t('Character error rate (diacritics removed).', 'معدل خطأ الحروف (بلا حركات).')} />
       </Grid>
 
       {r.explanation && (
@@ -108,11 +122,14 @@ export default function ResultPanel({result: r, isStale}: {result: CheckResult; 
           <VStack gap={3}>
             <HStack gap={2} vAlign="center">
               <Icon icon={SparklesIcon} size="md" color="accent" />
-              <Heading level={3}>Explanation</Heading>
+              <Heading level={3}>{t('Explanation', 'الشرح')}</Heading>
             </HStack>
             <Markdown density="compact">{r.explanation}</Markdown>
             <Text type="supporting" color="secondary">
-              Written by a language model from the two texts: check it against a teacher.
+              {t(
+                'Written by a language model from the two texts: check it against a teacher.',
+                'كتبه نموذج لغوي من النصّين: راجعه مع معلّم.',
+              )}
             </Text>
           </VStack>
         </Card>
@@ -121,8 +138,8 @@ export default function ResultPanel({result: r, isStale}: {result: CheckResult; 
       <Card padding={5}>
         <VStack gap={3}>
           <HStack gap={2} hAlign="between" vAlign="center" wrap="wrap">
-            <Heading level={3}>What the model heard</Heading>
-            {m.confidence != null && <Badge label={`average confidence ${Math.round(m.confidence * 100)}%`} />}
+            <Heading level={3}>{t('What the model heard', 'ما سمعه النموذج')}</Heading>
+            {m.confidence != null && <Badge label={`${t('average confidence', 'متوسط الثقة')} ${Math.round(m.confidence * 100)}%`} />}
           </HStack>
           {r.heard_words?.length ? (
             <VStack gap={2}>
@@ -131,11 +148,13 @@ export default function ResultPanel({result: r, isStale}: {result: CheckResult; 
             </VStack>
           ) : (
             <p lang="ar" {...stylex.props(arabic.naskh, styles.heard)}>
-              {r.heard || '(nothing recognised)'}
+              {r.heard || t('(nothing recognised)', '(لم يُتعرَّف على شيء)')}
             </p>
           )}
           {r.alternatives.length > 1 && (
-            <Collapsible trigger={<Text type="label">Other likely transcripts ({r.alternatives.length - 1})</Text>}>
+            <Collapsible trigger={<Text type="label">
+                  {t('Other likely transcripts', 'نصوص محتملة أخرى')} ({r.alternatives.length - 1})
+                </Text>}>
               <VStack gap={2}>
                 {r.alternatives.slice(1).map((a, i) => (
                   <HStack key={i} gap={3} hAlign="between" vAlign="center">
@@ -152,14 +171,14 @@ export default function ResultPanel({result: r, isStale}: {result: CheckResult; 
       </Card>
 
       <Card padding={5}>
-        <Collapsible trigger={<Text type="label">Paper 2 similarity scores and timing</Text>}>
+        <Collapsible trigger={<Text type="label">{t('Paper 2 similarity scores and timing', 'مقاييس التشابه من الورقة 2 والتوقيت')}</Text>}>
           <MetadataList columns="multi">
-            <MetadataListItem label="Cosine similarity">{m.cosine.toFixed(3)}</MetadataListItem>
-            <MetadataListItem label="TF-IDF cosine">{m.tfidf_cosine.toFixed(3)}</MetadataListItem>
-            <MetadataListItem label="Euclidean distance">{m.euclidean.toFixed(3)}</MetadataListItem>
-            <MetadataListItem label="Audio length">{r.timing.seconds.toFixed(1)} s</MetadataListItem>
-            <MetadataListItem label="Processing time">{r.timing.latency.toFixed(2)} s</MetadataListItem>
-            <MetadataListItem label="Real-time factor">{r.timing.rtf.toFixed(2)}</MetadataListItem>
+            <MetadataListItem label={t('Cosine similarity', 'تشابه جيب التمام')}>{m.cosine.toFixed(3)}</MetadataListItem>
+            <MetadataListItem label={t('TF-IDF cosine', 'تشابه TF-IDF')}>{m.tfidf_cosine.toFixed(3)}</MetadataListItem>
+            <MetadataListItem label={t('Euclidean distance', 'المسافة الإقليدية')}>{m.euclidean.toFixed(3)}</MetadataListItem>
+            <MetadataListItem label={t('Audio length', 'طول الصوت')}>{r.timing.seconds.toFixed(1)} {t('s', 'ث')}</MetadataListItem>
+            <MetadataListItem label={t('Processing time', 'زمن المعالجة')}>{r.timing.latency.toFixed(2)} {t('s', 'ث')}</MetadataListItem>
+            <MetadataListItem label={t('Real-time factor', 'معامل الزمن الحقيقي')}>{r.timing.rtf.toFixed(2)}</MetadataListItem>
           </MetadataList>
         </Collapsible>
       </Card>

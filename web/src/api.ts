@@ -11,13 +11,14 @@ export type ModelInfo = {
   prompt: boolean;
   task: 'check' | 'transcribe';
   summary: string;
+  summary_ar?: string;
   loaded: boolean;
   wer_seen?: number;
   wer_unseen?: number;
   wer_masc?: number;
 };
 
-export type Surah = {number: number; name: string; ayahs: number};
+export type Surah = {number: number; name: string; name_ar: string; ayahs: number};
 export type Example = {file: string; text: string; reciter: string; ref: string; url: string};
 
 export type WordOp = 'ok' | 'sub' | 'del' | 'ins' | 'vowel';
@@ -92,11 +93,13 @@ export const api = {
     prompt: boolean;
     alternatives: boolean;
     explain: boolean;
+    lang: string;
   }): Promise<CheckResult> {
     const body = new FormData();
     body.append('audio', form.audio, form.filename);
     body.append('model', form.model);
     body.append('expected', form.expected);
+    body.append('lang', form.lang);
     for (const k of ['harakat', 'prompt', 'alternatives', 'explain'] as const) body.append(k, String(form[k]));
     const r = await fetch('/api/check', {method: 'POST', body});
     const data = await r.json().catch(() => ({error: `${r.status} ${r.statusText}`}));

@@ -10,6 +10,7 @@ import {FileInput} from '@astryxdesign/core/FileInput';
 import {Banner} from '@astryxdesign/core/Banner';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {MicrophoneIcon, StopIcon, TrashIcon} from '@heroicons/react/24/solid';
+import {useLang} from '../i18n';
 
 export type Audio = {blob: Blob; filename: string; url: string; source: 'mic' | 'file' | 'example'; label: string};
 
@@ -59,6 +60,7 @@ function pickMime() {
 }
 
 export default function Recorder({audio, onChange}: {audio: Audio | null; onChange: (a: Audio | null) => void}) {
+  const {t} = useLang();
   const [mode, setMode] = useState<'mic' | 'file'>('mic');
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -72,7 +74,12 @@ export default function Recorder({audio, onChange}: {audio: Audio | null; onChan
   async function start() {
     setError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError('This browser cannot record audio here. Use HTTPS (or localhost), or upload a file instead.');
+      setError(
+        t(
+          'This browser cannot record audio here. Use HTTPS (or localhost), or upload a file instead.',
+          'لا يستطيع هذا المتصفح التسجيل هنا. استخدم HTTPS (أو localhost)، أو ارفع ملفًا بدلًا من ذلك.',
+        ),
+      );
       return;
     }
     try {
@@ -85,7 +92,7 @@ export default function Recorder({audio, onChange}: {audio: Audio | null; onChan
         const type = mr.mimeType || 'audio/webm';
         const blob = new Blob(chunks, {type});
         const ext = type.includes('ogg') ? 'ogg' : type.includes('mp4') ? 'm4a' : 'webm';
-        onChange({blob, filename: `recording.${ext}`, url: URL.createObjectURL(blob), source: 'mic', label: 'Your recording'});
+        onChange({blob, filename: `recording.${ext}`, url: URL.createObjectURL(blob), source: 'mic', label: t('Your recording', 'تسجيلك')});
       };
       const ctx = new AudioContext();
       const analyser = ctx.createAnalyser();
@@ -110,8 +117,11 @@ export default function Recorder({audio, onChange}: {audio: Audio | null; onChan
     } catch (e) {
       setError(
         e instanceof DOMException && e.name === 'NotAllowedError'
-          ? 'Microphone access was blocked. Allow it in the browser\u2019s address bar, or upload a file.'
-          : 'Could not start the microphone.',
+          ? t(
+              'Microphone access was blocked. Allow it in the browser\u2019s address bar, or upload a file.',
+              'تم حظر الوصول إلى الميكروفون. اسمح به من شريط عنوان المتصفح، أو ارفع ملفًا.',
+            )
+          : t('Could not start the microphone.', 'تعذّر تشغيل الميكروفون.'),
       );
     }
   }
@@ -136,9 +146,9 @@ export default function Recorder({audio, onChange}: {audio: Audio | null; onChan
 
   return (
     <VStack gap={3}>
-      <SegmentedControl label="Audio source" value={mode} onChange={v => setMode(v as 'mic' | 'file')} layout="fill">
-        <SegmentedControlItem value="mic" label="Record" />
-        <SegmentedControlItem value="file" label="Upload a file" />
+      <SegmentedControl label={t('Audio source', 'مصدر الصوت')} value={mode} onChange={v => setMode(v as 'mic' | 'file')} layout="fill">
+        <SegmentedControlItem value="mic" label={t('Record', 'تسجيل')} />
+        <SegmentedControlItem value="file" label={t('Upload a file', 'رفع ملف')} />
       </SegmentedControl>
 
       {mode === 'mic' ? (
@@ -153,19 +163,19 @@ export default function Recorder({audio, onChange}: {audio: Audio | null; onChan
               <HStack gap={2} vAlign="center">
                 <span {...stylex.props(styles.recDot)} />
                 <Text type="label" xstyle={styles.timer}>
-                  Recording {fmt(elapsed)} / {fmt(MAX_SECONDS)}
+                  {t('Recording', 'جارٍ التسجيل')} {fmt(elapsed)} / {fmt(MAX_SECONDS)}
                 </Text>
               </HStack>
             ) : (
               <Text type="supporting" color="secondary">
-                Recite one verse in a quiet place, then press stop.
+                {t('Record in a quiet place, then press stop.', 'سجّل في مكان هادئ، ثم اضغط إيقاف.')}
               </Text>
             )}
             {recording ? (
-              <Button label="Stop" variant="destructive" icon={<Icon icon={StopIcon} size="sm" />} onClick={() => stop()} />
+              <Button label={t('Stop', 'إيقاف')} variant="destructive" icon={<Icon icon={StopIcon} size="sm" />} onClick={() => stop()} />
             ) : (
               <Button
-                label={audio?.source === 'mic' ? 'Record again' : 'Start recording'}
+                label={audio?.source === 'mic' ? t('Record again', 'سجّل مرة أخرى') : t('Start recording', 'ابدأ التسجيل')}
                 variant="primary"
                 icon={<Icon icon={MicrophoneIcon} size="sm" />}
                 onClick={start}
@@ -175,14 +185,17 @@ export default function Recorder({audio, onChange}: {audio: Audio | null; onChan
         </VStack>
       ) : (
         <FileInput
-          label="Audio file"
+          label={t('Audio file', 'ملف صوتي')}
           isLabelHidden
           mode="dropzone"
           accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.webm"
           maxSize={20 * 1024 * 1024}
           value={file}
           onChange={pickFile}
-          placeholder="Drop a recording here or browse (WAV, MP3, M4A, FLAC, OGG; up to 20 MB, 60 s)"
+          placeholder={t(
+            'Drop a recording here or browse (WAV, MP3, M4A, FLAC, OGG; up to 20 MB, 60 s)',
+            'أفلت التسجيل هنا أو تصفّح (WAV وMP3 وM4A وFLAC وOGG؛ حتى 20 ميجابايت و60 ثانية)',
+          )}
         />
       )}
 
@@ -195,7 +208,7 @@ export default function Recorder({audio, onChange}: {audio: Audio | null; onChan
               {audio.label}
             </Text>
             <Button
-              label="Remove"
+              label={t('Remove', 'إزالة')}
               variant="ghost"
               size="sm"
               icon={<Icon icon={TrashIcon} size="sm" />}

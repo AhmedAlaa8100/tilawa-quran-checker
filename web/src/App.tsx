@@ -26,6 +26,7 @@ import {
   SunIcon,
 } from '@heroicons/react/24/outline';
 import {RouterLink, usePath} from './router';
+import {useLang} from './i18n';
 import Home from './pages/Home';
 import Footer from './components/Footer';
 
@@ -36,12 +37,12 @@ const About = lazy(() => import('./pages/About'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const PAGES = [
-  {path: '/', label: 'Home', icon: HomeIcon, title: 'Tilawa · Quran recitation checker'},
-  {path: '/check', label: 'Check a recitation', icon: MicrophoneIcon, title: 'Check a recitation · Tilawa'},
-  {path: '/results', label: 'Results', icon: ChartBarIcon, title: 'Results · Tilawa'},
-  {path: '/method', label: 'How it works', icon: BeakerIcon, title: 'How it works · Tilawa'},
-  {path: '/about', label: 'About', icon: UserGroupIcon, title: 'About · Tilawa'},
-];
+  {path: '/', label: ['Home', 'الرئيسية'], icon: HomeIcon, title: ['Quran recitation checker', 'مدقق تلاوة القرآن']},
+  {path: '/check', label: ['Check a recitation', 'تحقق من تلاوتك'], icon: MicrophoneIcon},
+  {path: '/results', label: ['Results', 'النتائج'], icon: ChartBarIcon},
+  {path: '/method', label: ['How it works', 'كيف يعمل'], icon: BeakerIcon},
+  {path: '/about', label: ['About', 'عن المشروع'], icon: UserGroupIcon},
+] as const;
 
 const styles = stylex.create({
   main: {maxWidth: 1180, marginInline: 'auto', width: '100%'},
@@ -68,6 +69,9 @@ function page(path: string) {
 export default function App() {
   const path = usePath();
   const current = PAGES.find(p => p.path === path);
+  const {t, isAr, setLang} = useLang();
+  const tl = (pair: readonly [string, string]) => t(pair[0], pair[1]);
+  const brand = t('Tilawa', 'تلاوة');
   const isNarrow = useMediaQuery('(max-width: 820px)');
   // Colour mode: follows the system until the visitor picks one with the toggle; the choice is remembered.
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
@@ -86,8 +90,9 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [path]);
   useEffect(() => {
-    document.title = current?.title ?? 'Not found · Tilawa';
-  }, [current]);
+    const name = current ? tl('title' in current ? current.title : current.label) : t('Not found', 'الصفحة غير موجودة');
+    document.title = `${name} · ${brand}`;
+  }, [current, isAr]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Theme theme={themes[defaultThemeSlug]} mode={mode}>
@@ -96,12 +101,16 @@ export default function App() {
         variant="surface"
         contentPadding={6}
         mobileNav={
-          <MobileNav label="Pages" isOpen={menuOpen} onOpenChange={setMenuOpen} header={<TopNavHeading heading="Tilawa" headingHref="/" />}>
-            <SideNavSection title="Pages">
+          <MobileNav
+            label={t('Pages', 'الصفحات')}
+            isOpen={menuOpen}
+            onOpenChange={setMenuOpen}
+            header={<TopNavHeading heading={brand} headingHref="/" />}>
+            <SideNavSection title={t('Pages', 'الصفحات')}>
               {PAGES.map(p => (
                 <SideNavItem
                   key={p.path}
-                  label={p.label}
+                  label={tl(p.label)}
                   href={p.path}
                   icon={p.icon}
                   isSelected={p.path === path}
@@ -112,12 +121,12 @@ export default function App() {
         }
         topNav={
           <TopNav
-            label="Site navigation"
+            label={t('Site navigation', 'التنقل في الموقع')}
             heading={
               <>
                 {isNarrow && (
                   <Button
-                    label="Open menu"
+                    label={t('Open menu', 'افتح القائمة')}
                     isIconOnly
                     variant="ghost"
                     icon={<Icon icon={Bars3Icon} size="md" />}
@@ -125,7 +134,7 @@ export default function App() {
                   />
                 )}
                 <TopNavHeading
-                  heading="Tilawa"
+                  heading={brand}
                   headingHref="/"
                   logo={<NavIcon icon={<Icon icon={BookOpenIcon} size="sm" />} />}
                 />
@@ -135,22 +144,29 @@ export default function App() {
               isNarrow
                 ? undefined
                 : PAGES.slice(1).map(p => (
-                    <TopNavItem key={p.path} label={p.label} href={p.path} isSelected={p.path === path} />
+                    <TopNavItem key={p.path} label={tl(p.label)} href={p.path} isSelected={p.path === path} />
                   ))
             }
             endContent={
               <HStack gap={2} vAlign="center">
                 <Button
-                  label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                  tooltip={isDark ? 'Light mode' : 'Dark mode'}
+                  label={isNarrow ? (isAr ? 'EN' : 'ع') : isAr ? 'English' : 'العربية'}
+                  aria-label={isAr ? 'Switch to English' : 'التبديل إلى العربية'}
+                  tooltip={isAr ? 'Switch to English' : 'التبديل إلى العربية'}
+                  variant="ghost"
+                  onClick={() => setLang(isAr ? 'en' : 'ar')}
+                />
+                <Button
+                  label={isDark ? t('Switch to light mode', 'التبديل إلى الوضع الفاتح') : t('Switch to dark mode', 'التبديل إلى الوضع الداكن')}
+                  tooltip={isDark ? t('Light mode', 'الوضع الفاتح') : t('Dark mode', 'الوضع الداكن')}
                   isIconOnly
                   variant="ghost"
                   icon={<Icon icon={isDark ? SunIcon : MoonIcon} size="md" />}
                   onClick={toggleMode}
                 />
-                {path !== '/check' && (
+                {path !== '/check' && !isNarrow && (
                   <Button
-                    label="Try it"
+                    label={t('Try it', 'جرّبه')}
                     variant="primary"
                     href="/check"
                     icon={<Icon icon={MicrophoneIcon} size="sm" />}
@@ -163,7 +179,7 @@ export default function App() {
         <Suspense
           fallback={
             <Center xstyle={styles.loading}>
-              <Spinner size="lg" label="Loading page" />
+              <Spinner size="lg" label={t('Loading page', 'جارٍ تحميل الصفحة')} />
             </Center>
           }>
           <main {...stylex.props(styles.main)}>{page(path)}</main>
