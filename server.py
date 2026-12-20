@@ -11,7 +11,8 @@ API (all JSON):
     GET  /api/examples                    sample recitations bundled with the app; audio under /api/examples/<file>
     POST /api/check                       multipart: audio (file), model, expected | surah+ayah, harakat, prompt,
                                           alternatives, explain  ->  transcript, word-by-word verdicts, metrics
-    POST /api/transcribe                  multipart: audio, model  ->  transcript only (no expected text needed)
+    POST /api/transcribe                  multipart: audio, model, alternatives  ->  transcript with per-word confidence
+                                          (no expected text; the only mode for a general-Arabic model like Paper 3's)
 
 Environment: see engines.py for model selection; OPENAI_API_KEY or GEMINI_API_KEY enable the explanation;
 MAX_SECONDS (default 60) and MAX_UPLOAD_MB (default 20) limit uploads.
@@ -207,9 +208,15 @@ def example_audio(name):
 @app.post("/api/transcribe")
 def transcribe():
     wave, seconds = read_audio()
-    engine, out, took = run(pick_model(), wave, None, 1)
-    return jsonify(model=engine.key, heard=out["text"], seconds=round(seconds, 2), latency=round(took, 2),
-                   rtf=round(took / seconds, 3))
+    n_alt = 3 if flag("alternatives", False) else 1
+    engine, out, took = run(pick_model(), wave, None, n_alt)
+    heard = out["text"]
+    confs = word_confidences(heard, out["words"])
+    heard_words = [dict(word=w, confidence=round(c, 3)) for w, c in zip(text_words(heard), confs)] if confs else []
+    return jsonify(model=engine.key, model_name=engine.info["name"], paper=engine.info["paper"], heard=heard,
+                   heard_words=heard_words, confidence=round(sum(confs) / len(confs), 3) if confs else None,
+                   alternatives=out["alternatives"] if n_alt > 1 else [], seconds=round(seconds, 2),
+                   latency=round(took, 2), rtf=round(took / seconds, 3))
 
 
 def merge_boundaries(words, harakat, span=4):
@@ -254,6 +261,8 @@ def check():
         raise ApiError("Pick a verse or type the expected text.")
     key = pick_model()
     info = engines.MODELS[key]
+    if info.get("task") == "transcribe":
+        raise ApiError(f"{info['name']} is a general Arabic recognizer: use /api/transcribe with it.")
     harakat = flag("harakat", True) and info["diacritics"]
     use_prompt = flag("prompt") and info["prompt"]
     n_alt = 3 if flag("alternatives", True) else 1

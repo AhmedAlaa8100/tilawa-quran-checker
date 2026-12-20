@@ -9,6 +9,7 @@ export type ModelInfo = {
   params: string;
   diacritics: boolean;
   prompt: boolean;
+  task: 'check' | 'transcribe';
   summary: string;
   loaded: boolean;
   wer_seen?: number;
@@ -54,6 +55,19 @@ export type CheckResult = {
   timing: {seconds: number; latency: number; rtf: number};
 };
 
+export type TranscribeResult = {
+  model: string;
+  model_name: string;
+  paper: 2 | 3;
+  heard: string;
+  heard_words: {word: string; confidence: number}[];
+  confidence: number | null;
+  alternatives: {text: string; score: number}[];
+  seconds: number;
+  latency: number;
+  rtf: number;
+};
+
 export type Health = {status: string; models: string[]; loaded: string[]; llm: string | null};
 
 async function getJSON<T>(url: string): Promise<T> {
@@ -87,6 +101,16 @@ export const api = {
     const r = await fetch('/api/check', {method: 'POST', body});
     const data = await r.json().catch(() => ({error: `${r.status} ${r.statusText}`}));
     if (!r.ok) throw new Error(data.error ?? 'The check failed.');
+    return data;
+  },
+  async transcribe(form: {audio: Blob; filename: string; model: string; alternatives: boolean}): Promise<TranscribeResult> {
+    const body = new FormData();
+    body.append('audio', form.audio, form.filename);
+    body.append('model', form.model);
+    body.append('alternatives', String(form.alternatives));
+    const r = await fetch('/api/transcribe', {method: 'POST', body});
+    const data = await r.json().catch(() => ({error: `${r.status} ${r.statusText}`}));
+    if (!r.ok) throw new Error(data.error ?? 'The transcription failed.');
     return data;
   },
 };
