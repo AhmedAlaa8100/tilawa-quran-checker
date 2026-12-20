@@ -1,0 +1,34 @@
+# Production stack on the cloud VM: the app behind Caddy, which serves HTTPS for your domain.
+# Lives in /opt/tilawa on the server next to Caddyfile and .env; the deploy workflow keeps it up to date.
+services:
+  app:
+    image: ${IMAGE:-ghcr.io/ahmedalaa8100/tilawa-quran-checker:latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "7860"
+    volumes:
+      - hf-cache:/home/user/.cache/huggingface
+    expose:
+      - "7860"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  hf-cache:
+  caddy-data:
+  caddy-config:

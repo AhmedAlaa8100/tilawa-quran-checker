@@ -60,9 +60,15 @@ python server.py          # http://localhost:7860
 
 For frontend work, run `python server.py` and, in another terminal, `cd web; npm run dev` (Vite proxies `/api`).
 
-## Deploy (Hugging Face Docker Space)
+## Deploy
 
 The `Dockerfile` builds the site in a Node stage and runs everything in one Python image with gunicorn on port 7860.
+
+**Production: cloud VM with your own domain** (see [DEPLOY.md](DEPLOY.md)). `deploy/` holds a Docker Compose stack
+with Caddy for automatic HTTPS. The GitHub Actions workflow (`.github/workflows/deploy.yml`) checks the code, builds
+the image, pushes it to GitHub Container Registry and updates the server over SSH on every push to `main`.
+
+**Alternative: Hugging Face Docker Space** (needs Hugging Face PRO):
 
 ```powershell
 $env:HF_TOKEN = "<write token>"     # in your own terminal; never commit it

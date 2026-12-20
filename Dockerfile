@@ -25,6 +25,8 @@ COPY --chown=user assets ./assets
 COPY --chown=user examples ./examples
 COPY --from=web --chown=user /web/dist ./web/dist
 
+# Model cache: a volume is mounted here on the server so models survive restarts and redeploys.
+RUN mkdir -p /home/user/.cache/huggingface && chown -R user:user /home/user/.cache
 USER user
 ENV PORT=7860 \
     HF_HOME=/home/user/.cache/huggingface \
