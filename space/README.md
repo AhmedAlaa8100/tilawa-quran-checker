@@ -18,4 +18,4 @@ Record a Quran verse and see, word by word and vowel by vowel, where the recitat
   [m-shalll/whisper-large-v3-turbo-quran](https://huggingface.co/m-shalll/whisper-large-v3-turbo-quran)).
 - Paper 3: Ara-BEST-RQ 300M Conformer with a CTC head, fine-tuned on MASC.
 
-Source code: https://github.com/m-shalll/tilawa-quran-checker
+Source code: https://github.com/AhmedAlaa8100/tilawa-quran-checker

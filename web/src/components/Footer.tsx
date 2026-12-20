@@ -31,7 +31,8 @@ export default function Footer() {
           </VStack>
           <VStack gap={2}>
             <Text type="label">Code and models</Text>
-            <Link href="https://github.com/m-shalll/Quran-Recitation-ASR" isExternalLink size="sm">GitHub repository</Link>
+            <Link href="https://github.com/AhmedAlaa8100/tilawa-quran-checker" isExternalLink size="sm">Site source code</Link>
+            <Link href="https://github.com/m-shalll/Quran-Recitation-ASR" isExternalLink size="sm">Training and evaluation code</Link>
             <Link href="https://huggingface.co/m-shalll/whisper-small-quran" isExternalLink size="sm">Whisper small (fine-tuned)</Link>
             <Link href="https://huggingface.co/m-shalll/whisper-large-v3-turbo-quran" isExternalLink size="sm">Whisper large-v3-turbo (fine-tuned)</Link>
             <Link href="https://huggingface.co/datasets/m-shalll/quran-asr-results" isExternalLink size="sm">Evaluation results</Link>
