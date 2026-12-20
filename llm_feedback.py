@@ -3,8 +3,12 @@
 Backend choice: GPT-4o when OPENAI_API_KEY is set (the paper's model, the default); otherwise Gemini when
 GEMINI_API_KEY is set (a Google AI Studio key; model from GEMINI_MODEL); otherwise no explanation.
 LLM_BACKEND=openai|gemini forces one when both keys are set.
+
+Any OpenAI-compatible server works through the openai backend: set OPENAI_BASE_URL to its endpoint and
+OPENAI_MODEL to its model name (for example a hosted Qwen model). LLM_NAME sets the name the site shows.
 """
 import os
+import re
 
 from text_utils import compare
 
@@ -33,6 +37,23 @@ def backend():
     return None
 
 
+def model_name():
+    """The model the site names next to the explanation switch, or None when none is configured."""
+    which = backend()
+    if which is None:
+        return None
+    if os.environ.get("LLM_NAME"):
+        return os.environ["LLM_NAME"]
+    if which == "openai":
+        return os.environ.get("OPENAI_MODEL", "gpt-4o")
+    return os.environ.get("GEMINI_MODEL", GEMINI_DEFAULT)
+
+
+def _clean(text):
+    """Drop a reasoning block that some models (Qwen3, DeepSeek-R1) write before the answer."""
+    return re.sub(r"<think>.*?</think>", "", text or "", flags=re.S).strip()
+
+
 def build_prompt(ref, hyp, diacritics=False):
     diffs = [f"{op}: {r or '-'} -> {h or '-'}" for op, _, r, h in compare(ref, hyp, diacritics) if op != "ok"]
     return PROMPT.format(ref=ref, hyp=hyp, diff="\n".join(diffs)) if diffs else None
@@ -51,11 +72,11 @@ def explain(ref, hyp, diacritics=False):
 
         resp = OpenAI().chat.completions.create(model=os.environ.get("OPENAI_MODEL", "gpt-4o"), temperature=0,
                                                 messages=[{"role": "user", "content": prompt}])
-        return resp.choices[0].message.content
+        return _clean(resp.choices[0].message.content)
     from google import genai
     from google.genai import types
 
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     resp = client.models.generate_content(model=os.environ.get("GEMINI_MODEL", GEMINI_DEFAULT), contents=prompt,
                                           config=types.GenerateContentConfig(temperature=0))
-    return resp.text
+    return _clean(resp.text)

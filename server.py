@@ -33,7 +33,7 @@ import engines
 import quran
 from asr import word_confidences
 from audio_utils import SR, load_audio
-from llm_feedback import backend as llm_backend
+from llm_feedback import model_name as llm_name
 from llm_feedback import explain
 from text_utils import cer, compare, normalize, similarity_scores, wer
 
@@ -160,7 +160,7 @@ def run(key, wave, prompt, n_alt):
 
 @app.get("/api/health")
 def health():
-    return jsonify(status="ok", models=engines.enabled(), loaded=engines.loaded(), llm=llm_backend())
+    return jsonify(status="ok", models=engines.enabled(), loaded=engines.loaded(), llm=llm_name())
 
 
 @app.get("/api/models")
