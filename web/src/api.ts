@@ -36,6 +36,7 @@ export type CheckResult = {
   harakat: boolean;
   prompted: boolean;
   words: WordResult[];
+  heard_words: {word: string; confidence: number}[];
   alternatives: {text: string; score: number}[];
   notes: string[];
   explanation: string | null;
@@ -43,6 +44,7 @@ export type CheckResult = {
     words_wrong: number;
     vowel_mistakes: number | null;
     total_words: number;
+    confidence: number | null;
     wer: number;
     cer: number;
     cosine: number;

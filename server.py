@@ -36,6 +36,7 @@ from audio_utils import SR, load_audio
 from llm_feedback import model_name as llm_name
 from llm_feedback import explain
 from text_utils import cer, compare, normalize, similarity_scores, wer
+from text_utils import words as text_words
 
 ROOT = Path(__file__).parent
 SITE = ROOT / "web" / "dist"
@@ -270,6 +271,7 @@ def check():
         words.append(dict(op=op, expected=ref_word, heard=hyp_word, confidence=None if conf is None else round(conf, 3),
                           unsure=bool(conf is not None and op != "ok" and conf < LOW_CONFIDENCE)))
     words = merge_boundaries(words, harakat)
+    heard_words = [dict(word=w, confidence=round(c, 3)) for w, c in zip(text_words(heard), confs)] if confs else []
     ref, hyp = normalize(expected), normalize(heard)
     sims = similarity_scores([ref], [hyp])[0]
     notes = []
@@ -290,10 +292,11 @@ def check():
             notes.append("No explanation service is configured on this server.")
     return jsonify(
         model=engine.key, model_name=info["name"], expected=expected, heard=heard, harakat=harakat, prompted=use_prompt,
-        words=words, alternatives=out["alternatives"] if n_alt > 1 else [], notes=notes, explanation=explanation,
+        words=words, heard_words=heard_words, alternatives=out["alternatives"] if n_alt > 1 else [], notes=notes, explanation=explanation,
         metrics=dict(words_wrong=sum(w["op"] in ("sub", "del", "ins") for w in words),
                      vowel_mistakes=sum(w["op"] == "vowel" for w in words) if harakat else None,
                      total_words=sum(w["op"] != "ins" for w in words), wer=wer(ref, hyp), cer=cer(ref, hyp),
+                     confidence=round(sum(confs) / len(confs), 3) if confs else None,
                      cosine=sims["cosine"], tfidf_cosine=sims["tfidf_cosine"], euclidean=sims["euclidean"]),
         timing=dict(seconds=round(seconds, 2), latency=round(took, 2), rtf=round(took / seconds, 3)))
 

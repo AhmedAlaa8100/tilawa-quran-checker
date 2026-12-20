@@ -49,7 +49,31 @@ const styles = stylex.create({
     textDecorationThickness: '2px',
     textUnderlineOffset: '0.35em',
   },
+  cell: {
+    display: 'inline-flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    verticalAlign: 'top',
+    lineHeight: 1.9,
+  },
+  conf: {
+    fontFamily: 'inherit',
+    fontSize: '0.72rem',
+    lineHeight: 1,
+    fontWeight: 600,
+    fontVariantNumeric: 'tabular-nums',
+    direction: 'ltr',
+    paddingBlock: 2,
+    paddingInline: 5,
+    borderRadius: radiusVars['--radius-full'],
+    marginBottom: 6,
+  },
+  hi: {color: colorVars['--color-text-success'], backgroundColor: colorVars['--color-success-muted']},
+  mid: {color: colorVars['--color-text-warning'], backgroundColor: colorVars['--color-warning-muted']},
+  lo: {color: colorVars['--color-text-error'], backgroundColor: colorVars['--color-error-muted']},
   unsure: {outlineWidth: '2px', outlineStyle: 'dotted', outlineColor: colorVars['--color-text-purple'], outlineOffset: '1px'},
+  heat: {fontSize: '1.35rem', lineHeight: 2.2, textAlign: 'right', wordSpacing: '0.1em'},
+  heatWord: {paddingInline: spacingVars['--spacing-1'], borderRadius: radiusVars['--radius-inner'], marginInline: '0.1em', color: colorVars['--color-text-primary']},
   swatch: {
     display: 'inline-block',
     width: '0.8rem',
@@ -79,20 +103,80 @@ function tip(w: WordResult) {
   return lines.join('\n');
 }
 
-export default function VerseView({words, isCompact}: {words: WordResult[]; isCompact?: boolean}) {
+/** Confidence band, as in Paper 3's app: high >= 80%, medium 50-80%, low < 50%. */
+export const band = (c: number) => (c >= 0.8 ? 'hi' : c >= 0.5 ? 'mid' : 'lo');
+
+export function ConfidenceTag({value}: {value: number}) {
+  return (
+    <span {...stylex.props(styles.conf, styles[band(value)])} aria-hidden>
+      {Math.round(value * 100)}%
+    </span>
+  );
+}
+
+export default function VerseView({
+  words,
+  isCompact,
+  hasConfidence = true,
+}: {
+  words: WordResult[];
+  isCompact?: boolean;
+  hasConfidence?: boolean;
+}) {
+  const showConf = hasConfidence && words.some(w => w.confidence != null);
   return (
     <p {...stylex.props(arabic.quran, styles.verse, isCompact && styles.compact)} lang="ar">
       {words.map((w, i) => (
-        <Tooltip key={i} content={<Text type="supporting">{tip(w)}</Text>} maxWidth={280}>
-          <span
-            tabIndex={0}
-            aria-label={`${w.op === 'ins' ? w.heard : w.expected}: ${VERDICT[w.op]}`}
-            {...stylex.props(styles.word, styles[w.op], w.unsure && styles.unsure)}>
-            {w.op === 'ins' ? w.heard : w.expected}
-          </span>
-        </Tooltip>
+        <span key={i} {...stylex.props(showConf && styles.cell)}>
+          <Tooltip content={<Text type="supporting">{tip(w)}</Text>} maxWidth={280}>
+            <span
+              tabIndex={0}
+              aria-label={`${w.op === 'ins' ? w.heard : w.expected}: ${VERDICT[w.op]}${
+                w.confidence != null ? `, confidence ${Math.round(w.confidence * 100)}%` : ''
+              }`}
+              {...stylex.props(styles.word, styles[w.op], w.unsure && styles.unsure)}>
+              {w.op === 'ins' ? w.heard : w.expected}
+            </span>
+          </Tooltip>
+          {showConf && (w.confidence != null ? <ConfidenceTag value={w.confidence} /> : <span {...stylex.props(styles.conf)}>–</span>)}
+        </span>
       ))}
     </p>
+  );
+}
+
+/** The raw transcript as a confidence heat map (Paper 3's view): each word shaded by how sure the model was. */
+export function ConfidenceView({words}: {words: {word: string; confidence: number}[]}) {
+  return (
+    <p lang="ar" {...stylex.props(arabic.naskh, styles.heat)}>
+      {words.map((w, i) => (
+        <span key={i} {...stylex.props(styles.cell)}>
+          <span {...stylex.props(styles.heatWord, styles[band(w.confidence)])}>{w.word}</span>
+          <ConfidenceTag value={w.confidence} />
+        </span>
+      ))}
+    </p>
+  );
+}
+
+export function ConfidenceLegend() {
+  return (
+    <HStack gap={3} wrap="wrap" vAlign="center">
+      <Text type="supporting" color="secondary">
+        Word confidence:
+      </Text>
+      {(
+        [
+          ['hi', 'high ≥ 80%'],
+          ['mid', 'medium 50–80%'],
+          ['lo', 'low < 50%'],
+        ] as const
+      ).map(([k, label]) => (
+        <span key={k} {...stylex.props(styles.conf, styles[k])}>
+          {label}
+        </span>
+      ))}
+    </HStack>
   );
 }
 

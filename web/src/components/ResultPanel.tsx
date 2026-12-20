@@ -14,7 +14,7 @@ import {InfoTip} from '@astryxdesign/core/InfoTip';
 import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
 import {CheckCircleIcon, ExclamationTriangleIcon, SparklesIcon} from '@heroicons/react/24/outline';
-import VerseView, {Legend, arabic} from './VerseView';
+import VerseView, {ConfidenceLegend, ConfidenceView, Legend, arabic} from './VerseView';
 import {pct, type CheckResult} from '../api';
 
 const styles = stylex.create({
@@ -120,10 +120,20 @@ export default function ResultPanel({result: r, isStale}: {result: CheckResult; 
 
       <Card padding={5}>
         <VStack gap={3}>
-          <Heading level={3}>What the model heard</Heading>
-          <p lang="ar" {...stylex.props(arabic.naskh, styles.heard)}>
-            {r.heard || '(nothing recognised)'}
-          </p>
+          <HStack gap={2} hAlign="between" vAlign="center" wrap="wrap">
+            <Heading level={3}>What the model heard</Heading>
+            {m.confidence != null && <Badge label={`average confidence ${Math.round(m.confidence * 100)}%`} />}
+          </HStack>
+          {r.heard_words?.length ? (
+            <VStack gap={2}>
+              <ConfidenceView words={r.heard_words} />
+              <ConfidenceLegend />
+            </VStack>
+          ) : (
+            <p lang="ar" {...stylex.props(arabic.naskh, styles.heard)}>
+              {r.heard || '(nothing recognised)'}
+            </p>
+          )}
           {r.alternatives.length > 1 && (
             <Collapsible trigger={<Text type="label">Other likely transcripts ({r.alternatives.length - 1})</Text>}>
               <VStack gap={2}>
