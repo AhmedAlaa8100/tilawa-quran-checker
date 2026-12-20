@@ -1,0 +1,1579 @@
+{
+ "updated": "2026-12-20",
+ "runs": [
+  {
+   "cosine": 0.4428,
+   "tfidf_cosine": 0.3608,
+   "euclidean": 1.098,
+   "wer": 0.6022,
+   "cer": 0.2182,
+   "cer_diacritics": 0.3188,
+   "wer_diacritics": 0.6161,
+   "vowelled_words": 0.6776,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.5623,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.5569,
+   "detect_haraka": 0.8446,
+   "false_alarm_haraka": 0.5753,
+   "real_time_factor": 0.0081,
+   "id": "baseline_seen_a/JW53",
+   "label": "JW53 · seen_a",
+   "name": "Wav2Vec2 XLSR-53 Arabic",
+   "base": "JW53",
+   "condition": "seen",
+   "ours": false,
+   "group": "baseline_seen_a"
+  },
+  {
+   "cosine": 0.0133,
+   "tfidf_cosine": 0.0046,
+   "euclidean": 1.4109,
+   "wer": 1.0452,
+   "cer": 0.7088,
+   "cer_diacritics": 0.788,
+   "wer_diacritics": 1.0452,
+   "vowelled_words": 0.09,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.9929,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.9925,
+   "detect_haraka": 0.9956,
+   "false_alarm_haraka": 0.9929,
+   "real_time_factor": 0.0072,
+   "id": "baseline_seen_a/TA300",
+   "label": "TA300 · seen_a",
+   "name": "Wav2Vec2 XLS-R 300M Arabic",
+   "base": "TA300",
+   "condition": "seen",
+   "ours": false,
+   "group": "baseline_seen_a"
+  },
+  {
+   "cosine": 0.6003,
+   "tfidf_cosine": 0.5223,
+   "euclidean": 0.9219,
+   "wer": 0.4353,
+   "cer": 0.1425,
+   "cer_diacritics": 0.477,
+   "wer_diacritics": 0.4355,
+   "vowelled_words": 0.0,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.4084,
+   "detect_letter": 0.9956,
+   "false_alarm_letter": 0.4017,
+   "detect_haraka": 0.4464,
+   "false_alarm_haraka": 0.4023,
+   "real_time_factor": 0.0086,
+   "id": "baseline_seen_a/SVAR",
+   "label": "SVAR · seen_a",
+   "name": "Sinai Voice Arabic",
+   "base": "SVAR",
+   "condition": "seen",
+   "ours": false,
+   "group": "baseline_seen_a"
+  },
+  {
+   "cosine": 0.693,
+   "tfidf_cosine": 0.6171,
+   "euclidean": 0.7906,
+   "wer": 0.2984,
+   "cer": 0.1239,
+   "cer_diacritics": 0.4734,
+   "wer_diacritics": 0.3001,
+   "vowelled_words": 0.0053,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.2795,
+   "detect_letter": 0.9978,
+   "false_alarm_letter": 0.2744,
+   "detect_haraka": 0.326,
+   "false_alarm_haraka": 0.2795,
+   "real_time_factor": 0.0114,
+   "id": "baseline_seen_a/WS",
+   "label": "WS · seen_a",
+   "name": "Whisper small",
+   "base": "WS",
+   "condition": "seen",
+   "ours": false,
+   "group": "baseline_seen_a"
+  },
+  {
+   "cosine": 0.8405,
+   "tfidf_cosine": 0.7954,
+   "euclidean": 0.4823,
+   "wer": 0.1444,
+   "cer": 0.0508,
+   "cer_diacritics": 0.4284,
+   "wer_diacritics": 0.1509,
+   "vowelled_words": 0.0309,
+   "detect_word": 0.9978,
+   "false_alarm_word": 0.1338,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.1303,
+   "detect_haraka": 0.1816,
+   "false_alarm_haraka": 0.1398,
+   "real_time_factor": 0.0223,
+   "id": "baseline_seen_a/WM",
+   "label": "WM · seen_a",
+   "name": "Whisper medium",
+   "base": "WM",
+   "condition": "seen",
+   "ours": false,
+   "group": "baseline_seen_a"
+  },
+  {
+   "cosine": 0.9814,
+   "tfidf_cosine": 0.9753,
+   "euclidean": 0.0704,
+   "wer": 0.0161,
+   "cer": 0.0052,
+   "cer_diacritics": 0.0042,
+   "wer_diacritics": 0.0168,
+   "vowelled_words": 0.9993,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.0153,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.0135,
+   "detect_haraka": 1.0,
+   "false_alarm_haraka": 0.0149,
+   "real_time_factor": 0.0103,
+   "id": "baseline_seen_a/tarteel-ai_whisper-base-ar-quran",
+   "label": "tarteel-ai_whisper-base-ar-quran · seen_a",
+   "name": "tarteel-ai/whisper-base-ar-quran",
+   "base": "tarteel-ai_whisper-base-ar-quran",
+   "condition": "seen",
+   "ours": false,
+   "group": "baseline_seen_a"
+  },
+  {
+   "cosine": 0.8595,
+   "tfidf_cosine": 0.8217,
+   "euclidean": 0.4217,
+   "wer": 0.1287,
+   "cer": 0.0669,
+   "cer_diacritics": 0.4408,
+   "wer_diacritics": 0.1361,
+   "vowelled_words": 0.0227,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.1225,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.1207,
+   "detect_haraka": 0.1641,
+   "false_alarm_haraka": 0.1287,
+   "real_time_factor": 0.0332,
+   "id": "baseline_seen_b/WL",
+   "label": "WL · seen_b",
+   "name": "Whisper large",
+   "base": "WL",
+   "condition": "seen",
+   "ours": false,
+   "group": "baseline_seen_b"
+  },
+  {
+   "cosine": 0.9129,
+   "tfidf_cosine": 0.8871,
+   "euclidean": 0.2925,
+   "wer": 0.0746,
+   "cer": 0.0247,
+   "cer_diacritics": 0.4145,
+   "wer_diacritics": 0.0796,
+   "vowelled_words": 0.0276,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.0686,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.0682,
+   "detect_haraka": 0.0853,
+   "false_alarm_haraka": 0.0751,
+   "real_time_factor": 0.0305,
+   "id": "baseline_seen_b/WL3",
+   "label": "WL3 · seen_b",
+   "name": "Whisper large-v3",
+   "base": "WL3",
+   "condition": "seen",
+   "ours": false,
+   "group": "baseline_seen_b"
+  },
+  {
+   "cosine": 0.8382,
+   "tfidf_cosine": 0.7914,
+   "euclidean": 0.4922,
+   "wer": 0.2076,
+   "cer": 0.1014,
+   "cer_diacritics": 0.1064,
+   "wer_diacritics": 0.2295,
+   "vowelled_words": 0.9869,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.1346,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.133,
+   "detect_haraka": 0.9825,
+   "false_alarm_haraka": 0.159,
+   "real_time_factor": 0.0583,
+   "id": "baseline_seen_b/IJyad_whisper-large-v3-Tarteel",
+   "label": "IJyad_whisper-large-v3-Tarteel · seen_b",
+   "name": "IJyad/whisper-large-v3-Tarteel",
+   "base": "IJyad_whisper-large-v3-Tarteel",
+   "condition": "seen",
+   "ours": false,
+   "group": "baseline_seen_b"
+  },
+  {
+   "cosine": 0.7413,
+   "tfidf_cosine": 0.6936,
+   "euclidean": 0.6254,
+   "wer": 0.2556,
+   "cer": 0.0788,
+   "cer_diacritics": 0.4505,
+   "wer_diacritics": 0.2573,
+   "vowelled_words": 0.0073,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.2274,
+   "detect_letter": 0.995,
+   "false_alarm_letter": 0.2276,
+   "detect_haraka": 0.2548,
+   "false_alarm_haraka": 0.2334,
+   "real_time_factor": 0.0098,
+   "id": "baseline_unseen/WS",
+   "label": "WS · unseen",
+   "name": "Whisper small",
+   "base": "WS",
+   "condition": "unseen",
+   "ours": false,
+   "group": "baseline_unseen"
+  },
+  {
+   "cosine": 0.9543,
+   "tfidf_cosine": 0.9428,
+   "euclidean": 0.1458,
+   "wer": 0.0438,
+   "cer": 0.0112,
+   "cer_diacritics": 0.4133,
+   "wer_diacritics": 0.059,
+   "vowelled_words": 0.0333,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.0404,
+   "detect_letter": 0.998,
+   "false_alarm_letter": 0.039,
+   "detect_haraka": 0.0662,
+   "false_alarm_haraka": 0.0561,
+   "real_time_factor": 0.0284,
+   "id": "baseline_unseen/WL3",
+   "label": "WL3 · unseen",
+   "name": "Whisper large-v3",
+   "base": "WL3",
+   "condition": "unseen",
+   "ours": false,
+   "group": "baseline_unseen"
+  },
+  {
+   "cosine": 0.8815,
+   "tfidf_cosine": 0.8456,
+   "euclidean": 0.374,
+   "wer": 0.1069,
+   "cer": 0.0481,
+   "cer_diacritics": 0.0389,
+   "wer_diacritics": 0.1208,
+   "vowelled_words": 0.9991,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.1025,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.0975,
+   "detect_haraka": 0.9978,
+   "false_alarm_haraka": 0.1128,
+   "real_time_factor": 0.0304,
+   "id": "final_beam5_whisper-small-quran/_content_checkpoints_whisper-small-quran_best",
+   "label": "whisper-small-quran · beam5",
+   "name": "Whisper small (ours)",
+   "base": "whisper-small-quran",
+   "condition": "beam",
+   "ours": true,
+   "group": "final_beam5_whisper-small-quran"
+  },
+  {
+   "cosine": 0.9398,
+   "tfidf_cosine": 0.9193,
+   "euclidean": 0.2049,
+   "wer": 0.0512,
+   "cer": 0.0144,
+   "cer_diacritics": 0.0135,
+   "wer_diacritics": 0.0639,
+   "vowelled_words": 0.9994,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.0482,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.0464,
+   "detect_haraka": 0.9978,
+   "false_alarm_haraka": 0.0617,
+   "real_time_factor": 0.0156,
+   "id": "final_beam5_whisper-turbo-quran/_content_checkpoints_whisper-turbo-quran_best",
+   "label": "whisper-turbo-quran · beam5",
+   "name": "Whisper large-v3-turbo (ours)",
+   "base": "whisper-turbo-quran",
+   "condition": "beam",
+   "ours": true,
+   "group": "final_beam5_whisper-turbo-quran"
+  },
+  {
+   "cosine": 0.9802,
+   "tfidf_cosine": 0.9762,
+   "euclidean": 0.0657,
+   "wer": 0.0233,
+   "cer": 0.0123,
+   "cer_diacritics": 0.0123,
+   "wer_diacritics": 0.0253,
+   "vowelled_words": 0.9991,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.0218,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.0206,
+   "detect_haraka": 1.0,
+   "false_alarm_haraka": 0.0226,
+   "real_time_factor": 0.0801,
+   "id": "final_prompt_whisper-small-quran/_content_checkpoints_whisper-small-quran_best+prompt",
+   "label": "whisper-small-quran+prompt",
+   "name": "Whisper small (ours) + prompt",
+   "base": "whisper-small-quran",
+   "condition": "prompt",
+   "ours": true,
+   "group": "final_prompt_whisper-small-quran"
+  },
+  {
+   "cosine": 0.9895,
+   "tfidf_cosine": 0.9858,
+   "euclidean": 0.046,
+   "wer": 0.0102,
+   "cer": 0.0028,
+   "cer_diacritics": 0.0031,
+   "wer_diacritics": 0.0153,
+   "vowelled_words": 0.9993,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.0099,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.0091,
+   "detect_haraka": 1.0,
+   "false_alarm_haraka": 0.0143,
+   "real_time_factor": 0.0393,
+   "id": "final_prompt_whisper-turbo-quran/_content_checkpoints_whisper-turbo-quran_best+prompt",
+   "label": "whisper-turbo-quran+prompt",
+   "name": "Whisper large-v3-turbo (ours) + prompt",
+   "base": "whisper-turbo-quran",
+   "condition": "prompt",
+   "ours": true,
+   "group": "final_prompt_whisper-turbo-quran"
+  },
+  {
+   "cosine": 0.8754,
+   "tfidf_cosine": 0.8381,
+   "euclidean": 0.3873,
+   "wer": 0.1125,
+   "cer": 0.0506,
+   "cer_diacritics": 0.041,
+   "wer_diacritics": 0.1256,
+   "vowelled_words": 0.9989,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.1075,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.1023,
+   "detect_haraka": 0.9978,
+   "false_alarm_haraka": 0.1172,
+   "real_time_factor": 0.0808,
+   "id": "final_seen_whisper-small-quran/_content_checkpoints_whisper-small-quran_best",
+   "label": "whisper-small-quran · seen",
+   "name": "Whisper small (ours)",
+   "base": "whisper-small-quran",
+   "condition": "seen",
+   "ours": true,
+   "group": "final_seen_whisper-small-quran"
+  },
+  {
+   "cosine": 0.9383,
+   "tfidf_cosine": 0.9173,
+   "euclidean": 0.2107,
+   "wer": 0.0532,
+   "cer": 0.0151,
+   "cer_diacritics": 0.014,
+   "wer_diacritics": 0.0663,
+   "vowelled_words": 0.9994,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.0498,
+   "detect_letter": 1.0,
+   "false_alarm_letter": 0.048,
+   "detect_haraka": 0.9978,
+   "false_alarm_haraka": 0.0634,
+   "real_time_factor": 0.0388,
+   "id": "final_seen_whisper-turbo-quran/_content_checkpoints_whisper-turbo-quran_best",
+   "label": "whisper-turbo-quran · seen",
+   "name": "Whisper large-v3-turbo (ours)",
+   "base": "whisper-turbo-quran",
+   "condition": "seen",
+   "ours": true,
+   "group": "final_seen_whisper-turbo-quran"
+  },
+  {
+   "cosine": 0.9021,
+   "tfidf_cosine": 0.8782,
+   "euclidean": 0.2854,
+   "wer": 0.0969,
+   "cer": 0.026,
+   "cer_diacritics": 0.0253,
+   "wer_diacritics": 0.1151,
+   "vowelled_words": 1.0,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.0882,
+   "detect_letter": 0.997,
+   "false_alarm_letter": 0.0857,
+   "detect_haraka": 0.995,
+   "false_alarm_haraka": 0.1029,
+   "real_time_factor": 0.0135,
+   "id": "final_unseen_whisper-small-quran/_content_checkpoints_whisper-small-quran_best",
+   "label": "whisper-small-quran · unseen",
+   "name": "Whisper small (ours)",
+   "base": "whisper-small-quran",
+   "condition": "unseen",
+   "ours": true,
+   "group": "final_unseen_whisper-small-quran"
+  },
+  {
+   "cosine": 0.9581,
+   "tfidf_cosine": 0.948,
+   "euclidean": 0.128,
+   "wer": 0.0385,
+   "cer": 0.0094,
+   "cer_diacritics": 0.0106,
+   "wer_diacritics": 0.0573,
+   "vowelled_words": 1.0,
+   "detect_word": 1.0,
+   "false_alarm_word": 0.0358,
+   "detect_letter": 0.997,
+   "false_alarm_letter": 0.0345,
+   "detect_haraka": 0.996,
+   "false_alarm_haraka": 0.0519,
+   "real_time_factor": 0.0078,
+   "id": "final_unseen_whisper-turbo-quran/_content_checkpoints_whisper-turbo-quran_best",
+   "label": "whisper-turbo-quran · unseen",
+   "name": "Whisper large-v3-turbo (ours)",
+   "base": "whisper-turbo-quran",
+   "condition": "unseen",
+   "ours": true,
+   "group": "final_unseen_whisper-turbo-quran"
+  }
+ ],
+ "reciters": {
+  "baseline_seen_a/JW53": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.4323
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 1.0055
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.4581
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.6063
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.7334
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.7759
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.7012
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.5503
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.4629
+   }
+  ],
+  "baseline_seen_a/TA300": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 1.0182
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 1.0608
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 1.0734
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 1.0374
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 1.0083
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 1.0909
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 1.0464
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 1.0346
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 1.0478
+   }
+  ],
+  "baseline_seen_a/SVAR": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.2723
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.8674
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.3833
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.3307
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.4682
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.6614
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.5387
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.4371
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.2755
+   }
+  ],
+  "baseline_seen_a/WS": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.1733
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.3315
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.2144
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.2067
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.3163
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.6003
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.3452
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.3255
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.1987
+   }
+  ],
+  "baseline_seen_a/WM": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.0726
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.1105
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.1087
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.063
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.1285
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.4091
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.1889
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.1289
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.0679
+   }
+  ],
+  "baseline_seen_a/tarteel-ai_whisper-base-ar-quran": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.0
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.0055
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.0088
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.0
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.0124
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.0752
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.0139
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.0204
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.0013
+   }
+  ],
+  "baseline_seen_b/WL": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.0561
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.0718
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.0631
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.0571
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.1146
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.3276
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.161
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.0943
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.1535
+   }
+  ],
+  "baseline_seen_b/WL3": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.0264
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.0608
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.0455
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.0236
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.0594
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.2492
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.0944
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.0865
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.0201
+   }
+  ],
+  "baseline_seen_b/IJyad_whisper-large-v3-Tarteel": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.0578
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.0884
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.094
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.0728
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.1367
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.7241
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.3204
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.2516
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.0553
+   }
+  ],
+  "baseline_unseen/WS": [
+   {
+    "reciter": "Abdul Basit",
+    "clips": 232,
+    "wer": 0.3545
+   },
+   {
+    "reciter": "Husary",
+    "clips": 349,
+    "wer": 0.1927
+   },
+   {
+    "reciter": "Yasser Ad-Dussary",
+    "clips": 419,
+    "wer": 0.2294
+   }
+  ],
+  "baseline_unseen/WL3": [
+   {
+    "reciter": "Abdul Basit",
+    "clips": 232,
+    "wer": 0.0811
+   },
+   {
+    "reciter": "Husary",
+    "clips": 349,
+    "wer": 0.0212
+   },
+   {
+    "reciter": "Yasser Ad-Dussary",
+    "clips": 419,
+    "wer": 0.033
+   }
+  ],
+  "final_beam5_whisper-small-quran/_content_checkpoints_whisper-small-quran_best": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.0231
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.1934
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.047
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.0413
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.1243
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.4013
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.096
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.0582
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.0403
+   }
+  ],
+  "final_beam5_whisper-turbo-quran/_content_checkpoints_whisper-turbo-quran_best": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.0033
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.0497
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.0147
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.0118
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.0622
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.2367
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.0356
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.0252
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.0189
+   }
+  ],
+  "final_prompt_whisper-small-quran/_content_checkpoints_whisper-small-quran_best+prompt": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.0033
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.0
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.0117
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.0118
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.018
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.1066
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.0139
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.0267
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.0038
+   }
+  ],
+  "final_prompt_whisper-turbo-quran/_content_checkpoints_whisper-turbo-quran_best+prompt": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.0033
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.0055
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.0103
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.0059
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.011
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.0423
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.0031
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.0063
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.0013
+   }
+  ],
+  "final_seen_whisper-small-quran/_content_checkpoints_whisper-small-quran_best": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.0231
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.2044
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.0514
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.0433
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.1326
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.4169
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.1006
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.0645
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.0415
+   }
+  ],
+  "final_seen_whisper-turbo-quran/_content_checkpoints_whisper-turbo-quran_best": [
+   {
+    "reciter": "Abdullah Basfar",
+    "clips": 51,
+    "wer": 0.0033
+   },
+   {
+    "reciter": "Abdulsamad",
+    "clips": 21,
+    "wer": 0.0497
+   },
+   {
+    "reciter": "Abu Bakr Ash-Shaatree",
+    "clips": 51,
+    "wer": 0.0176
+   },
+   {
+    "reciter": "Ali Hajjaj Alsuesy",
+    "clips": 44,
+    "wer": 0.0157
+   },
+   {
+    "reciter": "Hani Rifai",
+    "clips": 53,
+    "wer": 0.0622
+   },
+   {
+    "reciter": "Menshawi",
+    "clips": 63,
+    "wer": 0.2382
+   },
+   {
+    "reciter": "Muhammad Abdulkareem",
+    "clips": 62,
+    "wer": 0.0433
+   },
+   {
+    "reciter": "Muhsin Al Qasim",
+    "clips": 56,
+    "wer": 0.0252
+   },
+   {
+    "reciter": "Yaser Salamah",
+    "clips": 58,
+    "wer": 0.0201
+   }
+  ],
+  "final_unseen_whisper-small-quran/_content_checkpoints_whisper-small-quran_best": [
+   {
+    "reciter": "Abdul Basit",
+    "clips": 232,
+    "wer": 0.1913
+   },
+   {
+    "reciter": "Husary",
+    "clips": 349,
+    "wer": 0.0455
+   },
+   {
+    "reciter": "Yasser Ad-Dussary",
+    "clips": 419,
+    "wer": 0.0652
+   }
+  ],
+  "final_unseen_whisper-turbo-quran/_content_checkpoints_whisper-turbo-quran_best": [
+   {
+    "reciter": "Abdul Basit",
+    "clips": 232,
+    "wer": 0.0791
+   },
+   {
+    "reciter": "Husary",
+    "clips": 349,
+    "wer": 0.0153
+   },
+   {
+    "reciter": "Yasser Ad-Dussary",
+    "clips": 419,
+    "wer": 0.0258
+   }
+  ]
+ },
+ "calibration": {
+  "whisper-small-quran": [
+   {
+    "bin": "0.0-0.3",
+    "words": 28,
+    "error_rate": 0.8214
+   },
+   {
+    "bin": "0.3-0.5",
+    "words": 158,
+    "error_rate": 0.7468
+   },
+   {
+    "bin": "0.5-0.7",
+    "words": 315,
+    "error_rate": 0.5238
+   },
+   {
+    "bin": "0.7-0.9",
+    "words": 399,
+    "error_rate": 0.2782
+   },
+   {
+    "bin": "0.9-1.0",
+    "words": 3379,
+    "error_rate": 0.0192
+   }
+  ],
+  "whisper-turbo-quran": [
+   {
+    "bin": "0.0-0.3",
+    "words": 12,
+    "error_rate": 0.9167
+   },
+   {
+    "bin": "0.3-0.5",
+    "words": 83,
+    "error_rate": 0.7229
+   },
+   {
+    "bin": "0.5-0.7",
+    "words": 173,
+    "error_rate": 0.474
+   },
+   {
+    "bin": "0.7-0.9",
+    "words": 235,
+    "error_rate": 0.1617
+   },
+   {
+    "bin": "0.9-1.0",
+    "words": 3782,
+    "error_rate": 0.0122
+   }
+  ]
+ },
+ "confusions": {
+  "words": [
+   {
+    "expected": "له",
+    "heard": "لهم",
+    "count": 4
+   },
+   {
+    "expected": "فاصدع",
+    "heard": "فاصبع",
+    "count": 4
+   },
+   {
+    "expected": "شرب",
+    "heard": "شذب",
+    "count": 4
+   },
+   {
+    "expected": "نضره",
+    "heard": "نظره",
+    "count": 4
+   },
+   {
+    "expected": "يوم",
+    "heard": "يوما",
+    "count": 3
+   },
+   {
+    "expected": "لمن",
+    "heard": "من",
+    "count": 3
+   },
+   {
+    "expected": "محلي",
+    "heard": "محل",
+    "count": 3
+   },
+   {
+    "expected": "الذين",
+    "heard": "الذي",
+    "count": 3
+   },
+   {
+    "expected": "عنقك",
+    "heard": "علقك",
+    "count": 3
+   },
+   {
+    "expected": "رب",
+    "heard": "الرب",
+    "count": 3
+   },
+   {
+    "expected": "واغلظ",
+    "heard": "واغلض",
+    "count": 3
+   },
+   {
+    "expected": "انا",
+    "heard": "اما",
+    "count": 3
+   }
+  ],
+  "letters": [
+   {
+    "expected": "ا",
+    "heard": "ي",
+    "expected_name": "alif",
+    "heard_name": "ya",
+    "count": 40
+   },
+   {
+    "expected": "ن",
+    "heard": "م",
+    "expected_name": "nun",
+    "heard_name": "mim",
+    "count": 33
+   },
+   {
+    "expected": "م",
+    "heard": "ن",
+    "expected_name": "mim",
+    "heard_name": "nun",
+    "count": 31
+   },
+   {
+    "expected": "ن",
+    "heard": "ل",
+    "expected_name": "nun",
+    "heard_name": "lam",
+    "count": 30
+   },
+   {
+    "expected": "ي",
+    "heard": "ا",
+    "expected_name": "ya",
+    "heard_name": "alif",
+    "count": 29
+   },
+   {
+    "expected": "ل",
+    "heard": "ن",
+    "expected_name": "lam",
+    "heard_name": "nun",
+    "count": 24
+   },
+   {
+    "expected": "د",
+    "heard": "ذ",
+    "expected_name": "dal",
+    "heard_name": "dhal",
+    "count": 22
+   },
+   {
+    "expected": "ل",
+    "heard": "ر",
+    "expected_name": "lam",
+    "heard_name": "ra",
+    "count": 21
+   },
+   {
+    "expected": "ق",
+    "heard": "ط",
+    "expected_name": "qaf",
+    "heard_name": "ṭa",
+    "count": 21
+   },
+   {
+    "expected": "ا",
+    "heard": "ه",
+    "expected_name": "alif",
+    "heard_name": "ha",
+    "count": 18
+   },
+   {
+    "expected": "ا",
+    "heard": "ن",
+    "expected_name": "alif",
+    "heard_name": "nun",
+    "count": 16
+   },
+   {
+    "expected": "ا",
+    "heard": "ل",
+    "expected_name": "alif",
+    "heard_name": "lam",
+    "count": 16
+   }
+  ],
+  "dropped": [
+   {
+    "word": "ان",
+    "count": 5
+   },
+   {
+    "word": "من",
+    "count": 4
+   },
+   {
+    "word": "انت",
+    "count": 2
+   },
+   {
+    "word": "بل",
+    "count": 2
+   },
+   {
+    "word": "لاهب",
+    "count": 2
+   },
+   {
+    "word": "مت",
+    "count": 2
+   },
+   {
+    "word": "اذ",
+    "count": 2
+   },
+   {
+    "word": "جاء",
+    "count": 2
+   },
+   {
+    "word": "انباء",
+    "count": 2
+   },
+   {
+    "word": "ويسر",
+    "count": 2
+   },
+   {
+    "word": "او",
+    "count": 2
+   },
+   {
+    "word": "ما",
+    "count": 2
+   }
+  ],
+  "added": [
+   {
+    "word": "ان",
+    "count": 9
+   },
+   {
+    "word": "لي",
+    "count": 7
+   },
+   {
+    "word": "اذ",
+    "count": 4
+   },
+   {
+    "word": "ما",
+    "count": 4
+   },
+   {
+    "word": "من",
+    "count": 3
+   },
+   {
+    "word": "له",
+    "count": 3
+   },
+   {
+    "word": "يهما",
+    "count": 2
+   },
+   {
+    "word": "ايات",
+    "count": 2
+   },
+   {
+    "word": "في",
+    "count": 2
+   },
+   {
+    "word": "الي",
+    "count": 2
+   },
+   {
+    "word": "تبسط",
+    "count": 2
+   },
+   {
+    "word": "ربيا",
+    "count": 2
+   }
+  ]
+ },
+ "real_errors": [],
+ "paper3": {
+  "model": "Ara-BEST-RQ 300M + CTC",
+  "data": "MASC test split (general Arabic speech)",
+  "utterances": 2866,
+  "hours": 3.0,
+  "wer": 0.3405,
+  "cer": 0.1135,
+  "clean": {
+   "wer": 0.2737,
+   "cer": 0.0786,
+   "n": 1375
+  },
+  "noisy": {
+   "wer": 0.407,
+   "cer": 0.1487,
+   "n": 1491
+  },
+  "substitutions": 5478,
+  "deletions": 1337,
+  "insertions": 392,
+  "words": 21166,
+  "dev_wer": 0.3527,
+  "epochs": 15
+ },
+ "test_sets": {
+  "seen": {
+   "clips": 459,
+   "hours": 1.81,
+   "reciters": 9
+  },
+  "unseen": {
+   "clips": 1000,
+   "hours": 3.48,
+   "reciters": 3
+  }
+ }
+}
