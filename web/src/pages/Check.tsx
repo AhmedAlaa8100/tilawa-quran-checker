@@ -45,7 +45,7 @@ export default function Check() {
   const [audio, setAudio] = useState<Audio | null>(null);
   const [harakat, setHarakat] = useState(true);
   const [prompt, setPrompt] = useState(false);
-  const [alternatives, setAlternatives] = useState(true);
+  const [alternatives, setAlternatives] = useState(false);
   const [explain, setExplain] = useState(false);
   const [llm, setLlm] = useState<string | null>(null);
 
@@ -265,7 +265,12 @@ export default function Check() {
                   onChange={setPrompt}
                   isDisabled={!!info && !info.prompt}
                 />
-                <Switch label="Show alternative transcripts" value={alternatives} onChange={setAlternatives} />
+                <Switch
+                  label="Show alternative transcripts"
+                  description="Beam search for the 3 most likely transcripts. About twice as slow."
+                  value={alternatives}
+                  onChange={setAlternatives}
+                />
                 <Switch
                   label="Explain the mistakes with AI"
                   description={llm ? `Uses ${llm}.` : 'Not configured on this server.'}
